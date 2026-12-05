@@ -65,7 +65,6 @@ class _CongaScreenState extends State<CongaScreen>
   /// -1 or 1 while a turn button is held down.
   int _pressed = 0;
   TopFace _face = TopFace.normal;
-  Cell? _head;
 
   @override
   void initState() {
@@ -116,7 +115,8 @@ class _CongaScreenState extends State<CongaScreen>
   /// screen turning.
   CongaGame _gameFor(int cols, int rows) {
     var game = _game;
-    if (game == null || (!game.started && game.cols != cols)) {
+    if (game == null ||
+        (!game.started && (game.cols != cols || game.rows != rows))) {
       game = _game = _spare ?? CongaGame(cols: cols, rows: rows);
       _spare = null;
     }
@@ -185,15 +185,8 @@ class _CongaScreenState extends State<CongaScreen>
       setState(() => _phase = _Phase.done);
       return;
     }
-    final face = _headFace(game);
-    final head = game.line.first;
-    final bumping = _time - _bumpAt < _bumpShown;
-    if (events.isNotEmpty || bumping || face != _face || head != _head) {
-      setState(() {
-        _face = face;
-        _head = head;
-      });
-    }
+    // Every frame, so the line slides smoothly from cell to cell.
+    setState(() => _face = _headFace(game));
   }
 
   TopFace _headFace(CongaGame game) {
@@ -253,25 +246,31 @@ class _CongaScreenState extends State<CongaScreen>
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) _payOnExit();
       },
-      child: MinigameScaffold(
-        child: switch (_phase) {
-          _Phase.intro => GameIntro(
-            title: l10n.congaTitle(name),
-            hint: onComputerWeb
-                ? '${l10n.congaHint(name)}\n${l10n.arrowKeysHint}'
-                : l10n.congaHint(name),
-            start: [
-              GameButton(
-                icon: Icons.play_arrow,
-                label: l10n.startButton,
-                onPressed: _begin,
-              ),
-            ],
-          ),
-          _Phase.playing => _playArea(l10n),
-          _Phase.done => _results(l10n, name),
-        },
-      ),
+      child: _phase == _Phase.playing
+          // The board takes the whole screen, whatever its shape.
+          ? Scaffold(
+              backgroundColor: Palette.mint,
+              body: SafeArea(child: _playArea(l10n)),
+            )
+          : MinigameScaffold(
+              child: switch (_phase) {
+                _Phase.intro => GameIntro(
+                  title: l10n.congaTitle(name),
+                  hint: onComputerWeb
+                      ? '${l10n.congaHint(name)}\n${l10n.arrowKeysHint}'
+                      : l10n.congaHint(name),
+                  start: [
+                    GameButton(
+                      icon: Icons.play_arrow,
+                      label: l10n.startButton,
+                      onPressed: _begin,
+                    ),
+                  ],
+                ),
+                _Phase.playing => const SizedBox(),
+                _Phase.done => _results(l10n, name),
+              },
+            ),
     );
   }
 
@@ -344,75 +343,53 @@ class _CongaScreenState extends State<CongaScreen>
     final textTheme = Theme.of(context).textTheme;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final wide = isWide(constraints);
-        final game = _gameFor(
-          wide ? congaLongSide : congaShortSide,
-          wide ? congaShortSide : congaLongSide,
-        );
         const hudHeight = 56.0;
-        final padWidth = wide ? 184.0 : 190.0;
-        final padHeight = padWidth * 0.45;
-        // The board takes what is left once the pad has its room: below it
-        // on phones, beside it on wide screens.
-        final cell = wide
-            ? math.min(
-                // The pad only takes room on the left.
-                (constraints.maxWidth - (padWidth + 40) - 20) / game.cols,
-                (constraints.maxHeight - hudHeight - 16) / game.rows,
-              )
-            : math.min(
-                (constraints.maxWidth - 16) / game.cols,
-                (constraints.maxHeight - hudHeight - padHeight - 40) /
-                    game.rows,
-              );
-        final boardWidth = cell * game.cols;
-        final board = SizedBox(
-          width: boardWidth,
-          height: cell * game.rows,
-          child: _board(game, cell, l10n, textTheme),
-        );
-        final hud = SizedBox(
-          width: boardWidth,
-          height: hudHeight,
-          child: _hud(game, l10n, textTheme),
-        );
-        final pad = _pad(padWidth);
+        const padWidth = 184.0;
+        final boardWidth = constraints.maxWidth;
+        final boardHeight = math.max(0.0, constraints.maxHeight - hudHeight);
+        final (cols, rows) = congaBoardFor(boardWidth, boardHeight);
+        final game = _gameFor(cols, rows);
         return Focus(
           autofocus: true,
           onKeyEvent: _onKey,
-          child: wide
-              ? Stack(
+          child: Column(
+            children: [
+              SizedBox(
+                height: hudHeight,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 720),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: _hud(game, l10n, textTheme),
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Stack(
                   children: [
-                    Positioned(
-                      top: 0,
-                      bottom: 0,
-                      left: math.max(
-                        (constraints.maxWidth - boardWidth) / 2,
-                        padWidth + 40,
-                      ),
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [hud, board],
-                        ),
+                    Positioned.fill(
+                      child: _board(
+                        game,
+                        boardWidth / game.cols,
+                        boardHeight / game.rows,
+                        l10n,
+                        textTheme,
                       ),
                     ),
-                    Positioned(left: 20, bottom: 24, child: pad),
-                  ],
-                )
-              : Column(
-                  children: [
-                    hud,
-                    Expanded(child: Center(child: board)),
-                    Align(
-                      alignment: Alignment.bottomLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 0, 0, 24),
-                        child: pad,
-                      ),
+                    // Over the lawn, see-through enough to spot what's
+                    // behind it.
+                    Positioned(
+                      left: 12,
+                      bottom: 16,
+                      child: Opacity(opacity: 0.8, child: _pad(padWidth)),
                     ),
                   ],
                 ),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -502,7 +479,8 @@ class _CongaScreenState extends State<CongaScreen>
 
   Widget _board(
     CongaGame game,
-    double cell,
+    double cellWidth,
+    double cellHeight,
     AppLocalizations l10n,
     TextTheme textTheme,
   ) {
@@ -511,24 +489,90 @@ class _CongaScreenState extends State<CongaScreen>
     final bumping = bump < 1;
     final far =
         (math.max(game.cols, game.rows) + 2) * Curves.easeIn.transform(bump);
+    final cell = math.min(cellWidth, cellHeight);
     final headCap = cell * 1.3;
     final followerCap = cell * 1.08;
+    final t = game.progress;
+    final previous = game.previous.length == game.length
+        ? game.previous
+        : game.line;
 
-    double angleOf(int i) {
-      if (i == 0) return game.heading.angle;
-      var dx = game.line[i - 1].$1 - game.line[i].$1;
-      var dy = game.line[i - 1].$2 - game.line[i].$2;
+    /// The way from [from] to the next cell [to] (across an edge if they
+    /// are far apart), or null if they are the same cell.
+    double? way(Cell from, Cell to) {
+      var dx = to.$1 - from.$1;
+      var dy = to.$2 - from.$2;
+      if (dx == 0 && dy == 0) return null;
       if (dx.abs() > 1) dx = -dx.sign;
       if (dy.abs() > 1) dy = -dy.sign;
       return math.atan2(dy.toDouble(), dx.toDouble());
     }
 
+    /// Facing the one ahead, for a capybara standing still.
+    double angleOf(int i) {
+      if (i == 0) return game.heading.angle;
+      return way(game.line[i], game.line[i - 1]) ?? game.heading.angle;
+    }
+
+    double turning(double from, double to) {
+      var d = (to - from) % (2 * math.pi);
+      if (d > math.pi) d -= 2 * math.pi;
+      // Corners are taken in the first part of the step.
+      return from + d * Curves.easeOut.transform(math.min(1, t / 0.4));
+    }
+
+    double slide(int from, int to, int size) {
+      var d = to - from;
+      if (d.abs() > 1) d = -d.sign;
+      return from + d * t;
+    }
+
+    /// Where a capybara half over an edge is drawn: on both sides.
+    List<double> sides(double v, int size) => [
+      v,
+      if (v < 0) v + size,
+      if (v > size - 1) v - size,
+    ];
+
     Widget at(double x, double y, double cap, double angle, Widget child) =>
         Positioned(
-          left: x * cell + (cell - cap) / 2,
-          top: y * cell + (cell - cap) / 2,
+          left: x * cellWidth + (cellWidth - cap) / 2,
+          top: y * cellHeight + (cellHeight - cap) / 2,
           child: Transform.rotate(angle: angle, child: child),
         );
+
+    Iterable<Widget> capybara(int i) sync* {
+      final from = previous[i];
+      final to = game.line[i];
+      final double angle;
+      if (i == 0) {
+        angle = game.paused || game.over
+            ? game.heading.angle
+            : turning(game.previousHeading.angle, game.heading.angle);
+      } else {
+        final now = way(from, to);
+        final before = i + 1 < previous.length
+            ? way(previous[i + 1], from)
+            : null;
+        angle = now == null ? angleOf(i) : turning(before ?? now, now);
+      }
+      final cap = i == 0 ? headCap : followerCap;
+      final sprite = TopCapybara(
+        size: cap,
+        coat: i == 0 ? Coat.chigui : _followerCoats[(i - 1) % 3],
+        leader: i == 0,
+        step: (i + game.steps) % 2,
+        face: i == 0 ? _face : TopFace.normal,
+      );
+      for (final x in sides(slide(from.$1, to.$1, game.cols), game.cols)) {
+        for (final y in sides(slide(from.$2, to.$2, game.rows), game.rows)) {
+          yield at(x, y, cap, angle, sprite);
+        }
+      }
+    }
+
+    final eaten = game.eaten;
+    final eatenSize = cell * 0.9 * (1 - t);
 
     final ending = _endedAt != null;
     final message = game.full
@@ -545,17 +589,24 @@ class _CongaScreenState extends State<CongaScreen>
               Positioned.fill(
                 child: CustomPaint(painter: LawnPainter(game.cols, game.rows)),
               ),
-              Positioned(
-                left: game.fruit.$1 * cell + cell * 0.05,
-                top: game.fruit.$2 * cell + cell * 0.05,
-                child: FruitSprite(kind: game.fruitKind, size: cell * 0.9),
+              at(
+                game.fruit.$1.toDouble(),
+                game.fruit.$2.toDouble(),
+                cell * 0.9,
+                0,
+                FruitSprite(kind: game.fruitKind, size: cell * 0.9),
               ),
-              for (final (x, y) in game.stones)
-                Positioned(
-                  left: x * cell,
-                  top: y * cell,
-                  child: Stone(size: cell),
+              // Shrinking into Chigüi's mouth as Chigüi gets there.
+              if (eaten != null && eatenSize > 0)
+                at(
+                  eaten.$1.toDouble(),
+                  eaten.$2.toDouble(),
+                  eatenSize,
+                  0,
+                  FruitSprite(kind: game.eatenKind!, size: eatenSize),
                 ),
+              for (final (x, y) in game.stones)
+                at(x.toDouble(), y.toDouble(), cell, 0, Stone(size: cell)),
               if (bumping && game.rolling != null)
                 at(
                   game.rolling!.$1 +
@@ -582,20 +633,7 @@ class _CongaScreenState extends State<CongaScreen>
                     ),
                   ),
               // Back to front, so Chigüi is on top.
-              for (var i = game.length - 1; i >= 0; i--)
-                at(
-                  game.line[i].$1.toDouble(),
-                  game.line[i].$2.toDouble(),
-                  i == 0 ? headCap : followerCap,
-                  angleOf(i),
-                  TopCapybara(
-                    size: i == 0 ? headCap : followerCap,
-                    coat: i == 0 ? Coat.chigui : _followerCoats[(i - 1) % 3],
-                    leader: i == 0,
-                    step: (i + game.steps) % 2,
-                    face: i == 0 ? _face : TopFace.normal,
-                  ),
-                ),
+              for (var i = game.length - 1; i >= 0; i--) ...capybara(i),
               if (game.full && ending)
                 Positioned.fill(
                   child: CustomPaint(painter: ConfettiPainter()),
@@ -640,7 +678,7 @@ class _CongaScreenState extends State<CongaScreen>
   Widget _banner(AppLocalizations l10n, TextTheme textTheme) => Positioned(
     left: 12,
     right: 12,
-    bottom: 16,
+    top: 16,
     child: Center(
       child: DecoratedBox(
         decoration: BoxDecoration(

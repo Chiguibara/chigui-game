@@ -132,6 +132,37 @@ void main() {
     expect(game.stones, hasLength(congaMaxStones));
   });
 
+  test('the board follows the screen with about the same cells', () {
+    for (final (w, h) in [
+      (360.0, 640.0),
+      (1920.0, 1000.0),
+      (800.0, 800.0),
+      (1366.0, 600.0),
+    ]) {
+      final (cols, rows) = congaBoardFor(w, h);
+      expect(cols * rows, closeTo(congaCells, congaCells * 0.1));
+      expect((w / cols) / (h / rows), closeTo(1, 0.2), reason: '$w x $h');
+    }
+    final (cols, rows) = congaBoardFor(360, 640);
+    expect(rows, greaterThan(cols));
+  });
+
+  test('a step remembers where the line was, for the screen to slide', () {
+    final game = newGame(cols: 40, rows: 40);
+    eat(game);
+    final before = List.of(game.line);
+    game.step();
+    expect(game.previous, before);
+    expect(game.line.first, isNot(before.first));
+    // Growing: the new follower appears where the tail was.
+    final tail = game.line.last;
+    eat(game);
+    expect(game.previous, hasLength(game.length));
+    expect(game.previous.last, tail);
+    expect(game.line.last, tail);
+    expect(game.eaten, game.line.first);
+  });
+
   test('speed rises with each fruit up to a cap', () {
     final game = newGame(cols: 80, rows: 4);
     expect(game.speed, congaSpeedStart);

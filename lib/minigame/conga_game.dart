@@ -6,11 +6,11 @@ import 'catch_game.dart' show FruitKind, fruitKinds;
 
 // Provisional tuning; adjust after playtests.
 
-/// Cells per second: calm at first, a little faster with each fruit, up to a
-/// cap.
-const congaSpeedStart = 3.5;
-const congaSpeedPerFruit = 0.1;
-const congaSpeedCap = 7.0;
+/// Cells per second: calm at first, noticeably faster with each fruit, up to
+/// a cap (reached at the 22nd fruit).
+const congaSpeedStart = 4.0;
+const congaSpeedPerFruit = 0.2;
+const congaSpeedCap = 8.4;
 
 /// How long the line stands still after a bump.
 const congaBumpPause = Duration(milliseconds: 1000);
@@ -21,13 +21,24 @@ const congaStoneFreeAhead = 3;
 /// Turns waiting for their step; more taps than this are ignored.
 const congaMaxQueuedTurns = 2;
 
-/// Both boards have the same number of cells so records compare: 12 x 18 on
-/// phones (standing), 18 x 12 on wide screens (lying).
-const congaShortSide = 12;
-const congaLongSide = 18;
+/// The board fills the screen, so its shape follows the screen's, but every
+/// board has about this many cells so records compare.
+const congaCells = 216;
+
+/// No side of the board has fewer cells than this.
+const congaMinSide = 8;
 
 /// A board cell: column and row.
 typedef Cell = (int, int);
+
+/// Columns and rows of a board about [congaCells] cells big with nearly
+/// square cells on a [width] x [height] area.
+(int, int) congaBoardFor(double width, double height) {
+  if (width <= 0 || height <= 0) return (12, 18);
+  final rows = max(congaMinSide, (sqrt(congaCells * height / width)).round());
+  final cols = max(congaMinSide, (congaCells / rows).round());
+  return (cols, rows);
+}
 
 /// Directions in clockwise order on the screen: turning right adds one.
 enum Heading {
@@ -77,6 +88,7 @@ class CongaGame {
     final dy = _random.nextBool() ? 2 : -2;
     fruit = _wrap(line.first.$1 + 3, line.first.$2 + dy);
     fruitKind = fruitKinds[_random.nextInt(fruitKinds.length)];
+    previous = List.of(line);
   }
 
   final int cols;
@@ -85,6 +97,19 @@ class CongaGame {
 
   /// Chigüi first, then the followers.
   final line = <Cell>[];
+
+  /// Where each capybara of [line] was before the last step, for the screen
+  /// to slide them from there by [progress]. The same as [line] while
+  /// standing still.
+  List<Cell> previous = const [];
+
+  /// Where Chigüi faced before the last step.
+  Heading previousHeading = Heading.right;
+
+  /// The fruit eaten in the last step, for the screen to show it going into
+  /// Chigüi's mouth.
+  Cell? eaten;
+  FruitKind? eatenKind;
   late Cell fruit;
   late FruitKind fruitKind;
   final stones = <Cell>[];
@@ -120,6 +145,9 @@ class CongaGame {
 
   int get length => line.length;
   bool get paused => pause > 0;
+
+  /// How far (0 to 1) the line is from [previous] to [line].
+  double get progress => over || paused ? 1 : _owed.clamp(0.0, 1.0);
 
   double get speed =>
       min(congaSpeedCap, congaSpeedStart + congaSpeedPerFruit * fruitEaten);
@@ -164,6 +192,9 @@ class CongaGame {
 
   /// One step forward (after the oldest queued turn, if any).
   List<CongaEvent> step() {
+    final before = List.of(line);
+    previousHeading = heading;
+    eaten = null;
     if (_turns.isNotEmpty) heading = heading.turned(_turns.removeAt(0));
     final next = _ahead(line.first, heading);
     final eating = next == fruit;
@@ -187,10 +218,18 @@ class CongaGame {
 
     steps++;
     line.insert(0, next);
+    // A new follower appears where the tail was.
+    previous = [
+      for (var i = 0; i < line.length; i++)
+        i < before.length ? before[i] : before.last,
+    ];
     if (!eating) {
       line.removeLast();
+      previous.removeLast();
       return const [];
     }
+    eaten = fruit;
+    eatenKind = fruitKind;
     fruitEaten++;
     longest = max(longest, length);
     final free = _freeCells();
@@ -210,6 +249,8 @@ class CongaGame {
       for (var i = from; i < length; i++) _runAway(i),
     ];
     line.removeRange(from, length);
+    previous = List.of(line);
+    previousHeading = heading;
     _turns.clear();
     pause = congaBumpPause.inMilliseconds / 1000;
     hearts--;

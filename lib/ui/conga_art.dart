@@ -422,7 +422,10 @@ class LawnPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final cell = size.width / cols;
+    // Cells are nearly square: the board stretches to fill the screen.
+    final cellWidth = size.width / cols;
+    final cellHeight = size.height / rows;
+    final cell = math.min(cellWidth, cellHeight);
     final rrect = RRect.fromRectAndRadius(
       (Offset.zero & size).deflate(cell * 0.06),
       Radius.circular(cell * 0.6),
@@ -436,7 +439,12 @@ class LawnPainter extends CustomPainter {
       for (var x = 0; x < cols; x++) {
         if ((x + y).isEven) {
           canvas.drawRect(
-            Rect.fromLTWH(x * cell, y * cell, cell, cell),
+            Rect.fromLTWH(
+              x * cellWidth,
+              y * cellHeight,
+              cellWidth,
+              cellHeight,
+            ),
             light,
           );
         }
