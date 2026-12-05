@@ -527,7 +527,7 @@ class GrimePainter extends CustomPainter {
     }
   }
 
-  /// Grey all over, with darker smudges low down and specks of grit.
+  /// Grey all over, with darker smudges low down.
   void _dust(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
@@ -547,34 +547,7 @@ class GrimePainter extends CustomPainter {
         Paint()..color = Palette.asphalt.withValues(alpha: 0.28 * dirt),
       );
     }
-    final rng = math.Random(7);
-    final speck = Paint()
-      ..strokeWidth = w * 0.007
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 70; i++) {
-      final x = 0.1 + rng.nextDouble() * 0.8;
-      final y = 0.15 + rng.nextDouble() * 0.8;
-      final angle = rng.nextDouble() * math.pi;
-      final len = w * (0.004 + rng.nextDouble() * 0.008);
-      // Keep the eye and the smile clear.
-      if (_near(x, y, 0.6, 0.34, 0.06) || _near(x, y, 0.8, 0.47, 0.06)) {
-        continue;
-      }
-      final at = Offset(w * x, h * y);
-      final d = Offset(math.cos(angle), math.sin(angle)) * len;
-      canvas.drawLine(
-        at - d,
-        at + d,
-        speck
-          ..color = (i.isEven ? Palette.tar : Palette.asphaltLight).withValues(
-            alpha: 0.7 * dirt,
-          ),
-      );
-    }
   }
-
-  static bool _near(double x, double y, double x2, double y2, double r) =>
-      (x - x2) * (x - x2) + (y - y2) * (y - y2) < r * r;
 
   /// Grey smears left as the tar is scrubbed off, [amount] 0 to 1.
   void _residue(

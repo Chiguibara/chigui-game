@@ -161,6 +161,26 @@ class BathGame {
   static bool _near(double x, double y, double x2, double y2, double r) =>
       (x - x2) * (x - x2) + (y - y2) * (y - y2) < r * r;
 
+  /// [touched] and every spot in the same state joined to them through
+  /// overlapping spots: touching spots are drawn as one sticky mess, so they
+  /// are cleaned together.
+  Set<Spot> _mess(Iterable<Spot> touched) {
+    final mess = touched.toSet();
+    final todo = [...mess];
+    while (todo.isNotEmpty) {
+      final spot = todo.removeLast();
+      for (final other in spots) {
+        if (other.state == spot.state &&
+            !mess.contains(other) &&
+            _near(spot.x, spot.y, other.x, other.y, spot.size + other.size)) {
+          mess.add(other);
+          todo.add(other);
+        }
+      }
+    }
+    return mess;
+  }
+
   /// How much of the dirt is left, from 1 (all of it) to 0.
   double get dirt {
     if (spots.isEmpty) return 0;
@@ -215,14 +235,20 @@ class BathGame {
       case BathStage.wash:
         if (!spots.any((s) => s.needs == tool)) return BathUse.wrong;
         final reach = tool == BathTool.ladle ? bathLadleReach : bathReach;
-        final hit = spots.where(
-          (s) => s.needs == tool && _near(x, y, s.x, s.y, s.size + reach),
+        final hit = _mess(
+          spots.where(
+            (s) => s.needs == tool && _near(x, y, s.x, s.y, s.size + reach),
+          ),
         );
         if (hit.isEmpty) return BathUse.missed;
+        // Spots of one mess come clean together, however much each one was
+        // brushed before.
+        final scrubbed =
+            hit.map((s) => s.scrubbed).reduce(max) + scrub / bathScrubNeeded;
         var stepped = false;
         for (final spot in hit) {
           if (tool == BathTool.brush) {
-            spot.scrubbed += scrub / bathScrubNeeded;
+            spot.scrubbed = scrubbed;
             if (spot.scrubbed < 1) continue;
             spot.scrubbed = 0;
           }

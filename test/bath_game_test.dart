@@ -131,4 +131,23 @@ void main() {
     game.use(BathTool.brush, gritty.x, gritty.y, rub: 0.1);
     expect(game.wrongTools, 1);
   });
+
+  test('touching spots are one mess and come clean in the same go', () {
+    final game = BathGame(random: Random(6))..hopIn();
+    final a = game.spots[0]..state = SpotState.tar;
+    // A spot overlapping the first, out of the tool's reach from its middle,
+    // and a third overlapping only the second.
+    final b = Spot(a.x + a.size * 1.6, a.y, a.size, SpotState.tar, 1);
+    final c = Spot(b.x + b.size * 1.6, b.y, b.size, SpotState.tar, 2);
+    game.spots
+      ..removeRange(1, game.spots.length)
+      ..addAll([b, c]);
+    expect(game.use(BathTool.soap, a.x, a.y), BathUse.step);
+    expect(game.spots.map((s) => s.state), everyElement(SpotState.lathered));
+    while (a.state == SpotState.lathered) {
+      game.use(BathTool.brush, a.x, a.y, rub: 0.1);
+    }
+    expect(game.spots.map((s) => s.state), everyElement(SpotState.foam));
+    expect(game.use(BathTool.ladle, a.x, a.y), BathUse.washed);
+  });
 }
