@@ -4,10 +4,13 @@ import 'package:flutter/material.dart';
 
 import '../game/achievements.dart';
 import '../game/pet_controller.dart';
-import '../game/rules.dart' show fruitMuncherFruits;
+import '../game/rules.dart'
+    show endlessCongaLength, escapeGoldenAim, fruitMuncherFruits;
 import '../l10n/app_localizations.dart';
 import '../minigame/catch_game.dart' show FruitKind;
 import '../sound/sound_effects.dart';
+import 'conga_art.dart';
+import 'escape_art.dart';
 import 'game_frame.dart';
 import 'palette.dart';
 import 'sprites.dart';
@@ -22,6 +25,9 @@ extension AchievementTexts on AppLocalizations {
     Achievement.capybaraEye => achievementCapybaraEye,
     Achievement.capybaraMemory => achievementCapybaraMemory,
     Achievement.mathWhiz => achievementMathWhiz,
+    Achievement.endlessConga => achievementEndlessConga,
+    Achievement.backHome => achievementBackHome,
+    Achievement.goldenAim => achievementGoldenAim,
   };
 
   String achievementHow(Achievement a, String name) => switch (a) {
@@ -31,6 +37,11 @@ extension AchievementTexts on AppLocalizations {
     Achievement.capybaraEye => achievementCapybaraEyeHow(name),
     Achievement.capybaraMemory => achievementCapybaraMemoryHow,
     Achievement.mathWhiz => achievementMathWhizHow,
+    Achievement.endlessConga => achievementEndlessCongaHow(endlessCongaLength),
+    Achievement.backHome => achievementBackHomeHow(name),
+    Achievement.goldenAim => achievementGoldenAimHow(
+      (escapeGoldenAim * 100).round(),
+    ),
   };
 }
 
@@ -56,6 +67,18 @@ class AchievementMedal extends StatelessWidget {
       Achievement.fruitMuncher => Opacity(
         opacity: earned ? 1 : 0.3,
         child: FruitSprite(kind: FruitKind.watermelon, size: picture * 1.1),
+      ),
+      Achievement.endlessConga => Opacity(
+        opacity: earned ? 1 : 0.3,
+        child: CongaIcon(size: picture * 1.4),
+      ),
+      Achievement.backHome => Opacity(
+        opacity: earned ? 1 : 0.3,
+        child: HomeMedalIcon(size: picture * 1.35),
+      ),
+      Achievement.goldenAim => Opacity(
+        opacity: earned ? 1 : 0.3,
+        child: GoldenAimIcon(size: picture * 1.35),
       ),
       _ => Icon(
         switch (achievement) {

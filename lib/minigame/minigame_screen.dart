@@ -133,6 +133,7 @@ class _MinigameScreenState extends State<MinigameScreen>
         ),
         _Phase.playing => _playArea(l10n, Theme.of(context).textTheme),
         _Phase.done => RoundResult(
+          controller: widget.controller,
           name: l10n.petName(widget.controller.state),
           summary: l10n.fruitsCaught(_game.caught),
           pay: _pay,

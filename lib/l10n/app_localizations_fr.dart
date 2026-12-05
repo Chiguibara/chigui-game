@@ -869,6 +869,195 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String congaTitle(String name) {
+    return 'La conga de $name';
+  }
+
+  @override
+  String congaHint(String name) {
+    return 'Tourne $name avec les flèches pour manger des fruits : chacun amène un nouvel ami dans la conga. Attention aux cailloux et ne te cogne pas à la file !';
+  }
+
+  @override
+  String get congaLocked =>
+      'Gagne une médaille dans n\'importe quel jeu pour le débloquer';
+
+  @override
+  String get congaUnlockedPlay => 'On joue !';
+
+  @override
+  String get gamesUnlockedTitle => 'Nouveaux jeux débloqués !';
+
+  @override
+  String get congaTapToStart => 'Touche pour commencer';
+
+  @override
+  String congaRecord(int count) {
+    return 'Ton record : $count';
+  }
+
+  @override
+  String congaNewRecord(int count) {
+    return 'Nouveau record : $count !';
+  }
+
+  @override
+  String get congaFedUp => 'Ça suffit, les bosses ! On recommence ?';
+
+  @override
+  String congaSummary(int fruit, int length) {
+    return 'File la plus longue : $length · Fruits : $fruit';
+  }
+
+  @override
+  String get congaAgain => 'Encore';
+
+  @override
+  String get congaLeave => 'Quitter';
+
+  @override
+  String get congaPhrase5 => 'Vous voilà une petite bande !';
+
+  @override
+  String get congaPhrase10 => 'On dirait déjà une sortie scolaire';
+
+  @override
+  String get congaPhrase15 =>
+      'Plus longue que la queue au supermarché le samedi';
+
+  @override
+  String get congaPhrase20 => 'Plus longue que la file à la préfecture';
+
+  @override
+  String get congaPhrase30 => 'Plus longue que la file pour voir le père Noël';
+
+  @override
+  String get congaPhrase40 =>
+      'Plus longue qu\'un cours de maths le vendredi en dernière heure';
+
+  @override
+  String get congaPhrase50 =>
+      'Plus longue que la queue le premier jour des soldes';
+
+  @override
+  String get congaPhrase60 => 'Plus longue qu\'une journée sans wifi';
+
+  @override
+  String get congaPhrase75 => 'Plus longue que la liste des devoirs du lundi';
+
+  @override
+  String get congaPhrase100 =>
+      'Cent capybaras ! Ce n\'est plus une file, c\'est une conga';
+
+  @override
+  String get congaPhrase150 =>
+      'Plus longue que la Grande Muraille des capybaras';
+
+  @override
+  String get congaPhraseFull =>
+      'Plus un seul capybara ne rentre dans l\'étang !';
+
+  @override
+  String get pauseTitle => 'En pause';
+
+  @override
+  String get pauseResume => 'Continuer';
+
+  @override
+  String get pauseButton => 'Pause';
+
+  @override
+  String get escapeTitle => 'La grande Capi-évasion';
+
+  @override
+  String escapeHint(String name) {
+    return '$name a atterri au zoo ! Déplace-toi avec les flèches et garde A appuyé pour lancer des fruits : les prédateurs repus s\'en vont contents. Retourne à l\'étang !';
+  }
+
+  @override
+  String get escapeStageZoo => 'Le zoo';
+
+  @override
+  String get escapeStageForest => 'La forêt';
+
+  @override
+  String get escapeStagePond => 'L\'étang';
+
+  @override
+  String get escapeStagePondMiddle => 'Le milieu de l\'étang';
+
+  @override
+  String get escapeBossLion => 'Le Roi du Zoo';
+
+  @override
+  String get escapeBossHyena => 'La Cheffe Hyène';
+
+  @override
+  String get escapeBossCroc => 'Capitaine Croco';
+
+  @override
+  String get escapeBossGull => 'La Méga Mouette';
+
+  @override
+  String get escapeOuch => 'Aïe !';
+
+  @override
+  String get escapeGameOver => 'Ouf, presque ! On recommence ?';
+
+  @override
+  String get escapeHome => 'Enfin à la maison !';
+
+  @override
+  String escapeSummary(int score, String stage) {
+    return '$score points · $stage';
+  }
+
+  @override
+  String escapeBest(int score) {
+    return 'Meilleur : $score';
+  }
+
+  @override
+  String escapeNewBest(int score) {
+    return 'Nouveau record : $score !';
+  }
+
+  @override
+  String escapeLap(int count) {
+    return 'Tour $count';
+  }
+
+  @override
+  String get escapeDifficultyNormal => 'Normal';
+
+  @override
+  String get escapeDifficultyNormalHint => 'Plus dur à chaque étape';
+
+  @override
+  String get escapeDifficultyLegend => 'Légende';
+
+  @override
+  String get escapeDifficultyLegendHint =>
+      'C\'est le Dark Souls des shoot\'em up';
+
+  @override
+  String get escapeChooseStart => 'Tu commences où ?';
+
+  @override
+  String escapeStartAt(String stage, int coins) {
+    String _temp0 = intl.Intl.pluralLogic(
+      coins,
+      locale: localeName,
+      other: '$coins pièces',
+      one: '1 pièce',
+    );
+    return '$stage : $_temp0';
+  }
+
+  @override
+  String get escapeNotEnoughCoins => 'Pas assez de pièces';
+
+  @override
   String get itemStickerPizza => 'Autocollant pizza';
 
   @override
@@ -1100,6 +1289,30 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get achievementMathWhizHow =>
       'Réussis les dix du premier coup en cours de maths.';
+
+  @override
+  String get achievementEndlessConga => 'La conga infinie';
+
+  @override
+  String achievementEndlessCongaHow(int count) {
+    return 'Forme une file de $count capybaras.';
+  }
+
+  @override
+  String get achievementBackHome => 'De retour à la maison';
+
+  @override
+  String achievementBackHomeHow(String name) {
+    return 'Ramène $name du zoo jusqu\'à l\'étang.';
+  }
+
+  @override
+  String get achievementGoldenAim => 'Visée en or';
+
+  @override
+  String achievementGoldenAimHow(int percent) {
+    return 'Bats un boss en touchant avec $percent % ou plus de tes fruits.';
+  }
 
   @override
   String get albumPreviousPage => 'Page précédente';

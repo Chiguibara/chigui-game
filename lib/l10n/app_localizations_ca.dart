@@ -866,6 +866,192 @@ class AppLocalizationsCa extends AppLocalizations {
   }
 
   @override
+  String congaTitle(String name) {
+    return 'La conga de $name';
+  }
+
+  @override
+  String congaHint(String name) {
+    return 'Gira $name amb les fletxes per menjar fruita: cada una porta un amic nou a la conga. Compte amb les pedres i no xoquis amb la fila!';
+  }
+
+  @override
+  String get congaLocked =>
+      'Aconsegueix una medalla en qualsevol joc per desbloquejar-lo';
+
+  @override
+  String get congaUnlockedPlay => 'A jugar!';
+
+  @override
+  String get gamesUnlockedTitle => 'Nous jocs desbloquejats!';
+
+  @override
+  String get congaTapToStart => 'Toca per començar';
+
+  @override
+  String congaRecord(int count) {
+    return 'El teu rècord: $count';
+  }
+
+  @override
+  String congaNewRecord(int count) {
+    return 'Nou rècord: $count!';
+  }
+
+  @override
+  String get congaFedUp => 'Prou de nyanyos! En comencem una altra?';
+
+  @override
+  String congaSummary(int fruit, int length) {
+    return 'Fila més llarga: $length · Fruites: $fruit';
+  }
+
+  @override
+  String get congaAgain => 'Una altra';
+
+  @override
+  String get congaLeave => 'Sortir';
+
+  @override
+  String get congaPhrase5 => 'Ja sou una colla!';
+
+  @override
+  String get congaPhrase10 => 'Això ja sembla una excursió de l\'escola';
+
+  @override
+  String get congaPhrase15 => 'Més llarga que la cua del súper un dissabte';
+
+  @override
+  String get congaPhrase20 => 'Més llarga que la cua de l\'atur';
+
+  @override
+  String get congaPhrase30 =>
+      'Més llarga que la cua per donar la carta als Reis';
+
+  @override
+  String get congaPhrase40 =>
+      'Més llarga que una classe de mates divendres a última hora';
+
+  @override
+  String get congaPhrase50 => 'Més llarga que la cua de rebaixes el 7 de gener';
+
+  @override
+  String get congaPhrase60 => 'Més llarga que un dia sense wifi';
+
+  @override
+  String get congaPhrase75 => 'Més llarga que la llista de deures del dilluns';
+
+  @override
+  String get congaPhrase100 =>
+      'Cent capibares! Això ja no és una fila, és una conga';
+
+  @override
+  String get congaPhrase150 => 'Més llarga que la Gran Muralla capibara';
+
+  @override
+  String get congaPhraseFull => 'No hi cap ni un capibara més a l\'estany!';
+
+  @override
+  String get pauseTitle => 'En pausa';
+
+  @override
+  String get pauseResume => 'Continuar';
+
+  @override
+  String get pauseButton => 'Pausa';
+
+  @override
+  String get escapeTitle => 'La gran Capiescapada';
+
+  @override
+  String escapeHint(String name) {
+    return '$name ha acabat al zoo! Mou-te amb les fletxes i mantén premut A per llançar fruita: els depredadors s\'atipen i se\'n van contents. Torna a l\'estany!';
+  }
+
+  @override
+  String get escapeStageZoo => 'El zoo';
+
+  @override
+  String get escapeStageForest => 'El bosc';
+
+  @override
+  String get escapeStagePond => 'L\'estany';
+
+  @override
+  String get escapeStagePondMiddle => 'El mig de l\'estany';
+
+  @override
+  String get escapeBossLion => 'El Rei del Zoo';
+
+  @override
+  String get escapeBossHyena => 'La Cap Hiena';
+
+  @override
+  String get escapeBossCroc => 'El Capità Cocodril';
+
+  @override
+  String get escapeBossGull => 'La Mega Gavina';
+
+  @override
+  String get escapeOuch => 'Ai!';
+
+  @override
+  String get escapeGameOver => 'Uf, per poc! Una altra?';
+
+  @override
+  String get escapeHome => 'Per fi a casa!';
+
+  @override
+  String escapeSummary(int score, String stage) {
+    return '$score punts · $stage';
+  }
+
+  @override
+  String escapeBest(int score) {
+    return 'Millor: $score';
+  }
+
+  @override
+  String escapeNewBest(int score) {
+    return 'Nova millor puntuació: $score!';
+  }
+
+  @override
+  String escapeLap(int count) {
+    return 'Volta $count';
+  }
+
+  @override
+  String get escapeDifficultyNormal => 'Normal';
+
+  @override
+  String get escapeDifficultyNormalHint => 'Es complica fase a fase';
+
+  @override
+  String get escapeDifficultyLegend => 'Llegenda';
+
+  @override
+  String get escapeDifficultyLegendHint =>
+      'Això és el Dark Souls dels marcianets';
+
+  @override
+  String get escapeChooseStart => 'Per on comences?';
+
+  @override
+  String escapeStartAt(String stage, int coins) {
+    String _temp0 = intl.Intl.pluralLogic(
+      coins,
+      locale: localeName,
+      other: '$coins monedes',
+      one: '1 moneda',
+    );
+    return '$stage: $_temp0';
+  }
+
+  @override
+  String get escapeNotEnoughCoins => 'No tens prou monedes';
+
+  @override
   String get itemStickerPizza => 'Adhesiu de pizza';
 
   @override
@@ -1097,6 +1283,30 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get achievementMathWhizHow =>
       'Encerta les deu a la primera a la classe de mates.';
+
+  @override
+  String get achievementEndlessConga => 'La conga infinita';
+
+  @override
+  String achievementEndlessCongaHow(int count) {
+    return 'Fes una fila de $count capibares.';
+  }
+
+  @override
+  String get achievementBackHome => 'De tornada a casa';
+
+  @override
+  String achievementBackHomeHow(String name) {
+    return 'Porta $name del zoo a l\'estany.';
+  }
+
+  @override
+  String get achievementGoldenAim => 'Punteria d\'or';
+
+  @override
+  String achievementGoldenAimHow(int percent) {
+    return 'Venç un cap encertant amb el $percent % o més de la fruita.';
+  }
 
   @override
   String get albumPreviousPage => 'Pàgina anterior';

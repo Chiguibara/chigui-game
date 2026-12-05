@@ -1,13 +1,19 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:chigui_game/data/json_game_repository.dart';
 import 'package:chigui_game/game/achievements.dart';
 import 'package:chigui_game/game/pet_controller.dart';
 import 'package:chigui_game/game/pet_state.dart';
-import 'package:chigui_game/game/rules.dart' show coinsForSpots;
+import 'package:chigui_game/game/rules.dart'
+    show coinsForSpots, maxMinigameCoinsPerDay;
 import 'package:chigui_game/l10n/app_localizations.dart';
 import 'package:chigui_game/minigame/bath_game.dart';
+import 'package:chigui_game/minigame/conga_game.dart';
+import 'package:chigui_game/minigame/conga_screen.dart';
 import 'package:chigui_game/minigame/bath_screen.dart';
+import 'package:chigui_game/minigame/game_parts.dart'
+    show gamesAnnouncementOwed;
 import 'package:chigui_game/minigame/games_screen.dart';
 import 'package:chigui_game/minigame/hide_game.dart';
 import 'package:chigui_game/minigame/hide_screen.dart';
@@ -20,6 +26,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  // An announcement left owed by one test must not show in the next.
+  setUp(() => gamesAnnouncementOwed = false);
+
   Future<PetController> controller() async {
     SharedPreferences.setMockInitialValues({});
     return PetController.load(
@@ -306,5 +315,316 @@ void main() {
     expect(find.text('Pick something and clean the sticky spots'), findsOne);
     expect(pet.state.coins, 0);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  group('conga', () {
+    testWidgets('the card is locked until a minigame medal', (tester) async {
+      final pet = await controller();
+      await show(tester, GamesScreen(controller: pet));
+      await tester.ensureVisible(find.text("Chigüi's conga"));
+      expect(
+        find.text('Earn a medal in any game to unlock it'),
+        findsNWidgets(2),
+        reason: 'the conga and the Capyscape wait together',
+      );
+      await tester.tap(find.text("Chigüi's conga"));
+      await tester.pumpAndSettle();
+      expect(find.text('What shall we play?'), findsOneWidget);
+      await tester.ensureVisible(find.text('The Great Capyscape'));
+      await tester.tap(find.text('The Great Capyscape'));
+      await tester.pumpAndSettle();
+      expect(find.text('What shall we play?'), findsOneWidget);
+
+      // The collector medal is not from a minigame.
+      pet.finishRound(0, achievement: Achievement.collector);
+      await show(tester, GamesScreen(controller: pet));
+      expect(
+        find.text('Earn a medal in any game to unlock it'),
+        findsNWidgets(2),
+      );
+
+      pet.finishRound(0, achievement: Achievement.fruitMuncher);
+      await show(tester, GamesScreen(controller: pet));
+      expect(find.text('Earn a medal in any game to unlock it'), findsNothing);
+      await tester.ensureVisible(find.text("Chigüi's conga"));
+      await tester.tap(find.text("Chigüi's conga"));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Turn Chigüi with the arrows'), findsOne);
+      await tester.tap(find.text('Other games'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('The Great Capyscape'));
+      await tester.tap(find.text('The Great Capyscape'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('ended up in the zoo'), findsOne);
+    });
+
+    testWidgets('the first minigame medal announces the new games, once', (
+      tester,
+    ) async {
+      final pet = await controller();
+      // Answers each sum on screen, right the first time.
+      Future<void> perfectMathRound() async {
+        final sum = RegExp(r'^(\d+) ([+\-\u2212\u00d7]) (\d+)');
+        for (var q = 0; q < mathQuestions; q++) {
+          final text = tester
+              .widgetList<Text>(find.byType(Text))
+              .map((t) => t.data ?? '')
+              .firstWhere(sum.hasMatch);
+          final m = sum.firstMatch(text)!;
+          final x = int.parse(m[1]!);
+          final y = int.parse(m[3]!);
+          final answer = switch (m[2]) {
+            '+' => x + y,
+            '\u00d7' => x * y,
+            _ => x - y,
+          };
+          await tester.tap(find.byKey(ValueKey('answer-$answer')));
+          await frames(tester, const Duration(seconds: 1));
+        }
+        await frames(tester, const Duration(milliseconds: 500));
+      }
+
+      // Through the list of games, which shows both new cards afterwards.
+      await show(tester, GamesScreen(controller: pet));
+      await tester.tap(find.text('Maths class'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sums to 10'));
+      await tester.pump();
+      await perfectMathRound();
+      expect(find.text('New games unlocked!'), findsNothing, reason: 'a beat');
+      await frames(tester, const Duration(seconds: 2));
+      expect(find.text('New games unlocked!'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text("Chigüi's conga"),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('The Great Capyscape'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text("Let's play!"));
+      await tester.pumpAndSettle();
+      // Back to the list, where both cards are open now.
+      expect(find.text('What shall we play?'), findsOneWidget);
+      expect(find.text('Earn a medal in any game to unlock it'), findsNothing);
+
+      // A second medal (another game) does not announce it again.
+      pet.finishRound(0, achievement: Achievement.capybaraEye);
+      await tester.pumpWidget(const SizedBox());
+      pet.finishRound(0);
+      await show(tester, MathScreen(controller: pet, random: Random(2)));
+      expect(find.text('New games unlocked!'), findsNothing);
+    });
+
+    testWidgets('leaving before the announcement shows still gets it, once, '
+        'on the list', (tester) async {
+      final pet = await controller();
+      await show(tester, GamesScreen(controller: pet));
+      await tester.tap(find.text('Maths class'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sums to 10'));
+      await tester.pump();
+      final sum = RegExp(r'^(\d+) ([+\-\u2212\u00d7]) (\d+)');
+      for (var q = 0; q < mathQuestions; q++) {
+        final text = tester
+            .widgetList<Text>(find.byType(Text))
+            .map((t) => t.data ?? '')
+            .firstWhere(sum.hasMatch);
+        final m = sum.firstMatch(text)!;
+        final x = int.parse(m[1]!);
+        final y = int.parse(m[3]!);
+        final answer = switch (m[2]) {
+          '+' => x + y,
+          '\u00d7' => x * y,
+          _ => x - y,
+        };
+        await tester.tap(find.byKey(ValueKey('answer-$answer')));
+        await frames(tester, const Duration(seconds: 1));
+      }
+      await frames(tester, const Duration(milliseconds: 300));
+      expect(find.text('Great game!'), findsOneWidget);
+      expect(find.text('New games unlocked!'), findsNothing);
+
+      // Off to the list of games within the first second.
+      await tester.ensureVisible(find.text('Other games'));
+      await tester.tap(find.text('Other games'));
+      await tester.pumpAndSettle();
+      expect(find.text('New games unlocked!'), findsOneWidget);
+      await tester.tap(find.text("Let's play!"));
+      await tester.pumpAndSettle();
+      expect(find.text('New games unlocked!'), findsNothing);
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.text('New games unlocked!'), findsNothing);
+    });
+
+    testWidgets('a round pays a coin per five fruits, up to the daily limit', (
+      tester,
+    ) async {
+      final pet = await controller();
+      pet.finishRound(maxMinigameCoinsPerDay - 2);
+      expect(pet.state.coins, maxMinigameCoinsPerDay - 2);
+
+      // 27 fruits eaten and a line of 28, on the last heart, with a stone
+      // right ahead: five coins' worth, but the day only has two left.
+      final game = CongaGame(cols: 12, rows: 18, random: Random(3))
+        ..start()
+        ..fruitEaten = 27
+        ..longest = 28
+        ..hearts = 1;
+      game.stones.add((game.line.first.$1 + 1, game.line.first.$2));
+      await show(tester, CongaScreen(controller: pet, game: game));
+      await tester.tap(find.text('Start'));
+      await tester.pump();
+      await frames(tester, const Duration(seconds: 1));
+      expect(
+        find.text('That\'s enough bumps! Shall we start again?'),
+        findsOne,
+      );
+      await frames(tester, const Duration(seconds: 3));
+
+      expect(find.text('Great game!'), findsOneWidget);
+      expect(find.text('Longest line: 28 · Fruit: 27'), findsOneWidget);
+      expect(find.text('New record: 28!'), findsOneWidget);
+      expect(pet.state.congaRecord, 28);
+      expect(pet.state.coins, maxMinigameCoinsPerDay);
+      expect(find.text('+2 coins'), findsOneWidget);
+      expect(find.textContaining('piggy bank is full'), findsOneWidget);
+      expect(find.text('Again'), findsOneWidget);
+      expect(find.text('Leave'), findsOneWidget);
+
+      await tester.tap(find.text('Again'));
+      await tester.pump();
+      expect(find.text('Tap to start'), findsOneWidget);
+      expect(find.text('Your record: 28'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    /// Pushes the conga over an empty screen, as the games list does.
+    Future<void> pushConga(
+      WidgetTester tester,
+      PetController pet,
+      CongaGame game,
+    ) async {
+      await show(tester, const SizedBox());
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (_) => CongaScreen(controller: pet, game: game),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Start'));
+      await tester.pump();
+    }
+
+    /// A round under way, frozen: 12 fruit eaten and a line of 13.
+    CongaGame frozenGame() => CongaGame(cols: 12, rows: 18, random: Random(3))
+      ..start()
+      ..fruitEaten = 12
+      ..longest = 13
+      ..pause = 1000;
+
+    testWidgets('the games list shows the unlocked card when it comes back', (
+      tester,
+    ) async {
+      final pet = await controller();
+      await show(tester, GamesScreen(controller: pet));
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(builder: (_) => const Text('x')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      pet.finishRound(0, achievement: Achievement.capybaraEye);
+      navigator.pop();
+      await tester.pumpAndSettle();
+      expect(find.text('Earn a medal in any game to unlock it'), findsNothing);
+    });
+
+    testWidgets('the system back button mid-round still pays, once', (
+      tester,
+    ) async {
+      final pet = await controller();
+      await pushConga(tester, pet, frozenGame());
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(CongaScreen), findsNothing);
+      expect(pet.state.coins, 2);
+      expect(pet.state.congaRecord, 13);
+      expect(pet.state.level(Need.fun), greaterThan(PetState.initialLevel));
+    });
+
+    testWidgets('leaving from the pause pays once', (tester) async {
+      final pet = await controller();
+      await pushConga(tester, pet, frozenGame());
+      await tester.tap(find.byKey(const ValueKey('conga-pause')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('conga-leave')));
+      await tester.pumpAndSettle();
+      expect(find.byType(CongaScreen), findsNothing);
+      expect(pet.state.coins, 2);
+      expect(pet.state.congaRecord, 13);
+    });
+
+    testWidgets('pausing stops the line until the next tap', (tester) async {
+      final pet = await controller();
+      final game = CongaGame(cols: 12, rows: 18, random: Random(3))..start();
+      await show(tester, CongaScreen(controller: pet, game: game));
+      await tester.tap(find.text('Start'));
+      await tester.pump();
+      await frames(tester, const Duration(seconds: 1));
+      final moved = game.line.first;
+      expect(moved, isNot((6, 9)));
+
+      await tester.tap(find.byKey(const ValueKey('conga-pause')));
+      await tester.pump();
+      expect(find.text('Paused'), findsOneWidget);
+      expect(find.text('Keep going'), findsOneWidget);
+      await frames(tester, const Duration(seconds: 2));
+      expect(game.line.first, moved);
+
+      await tester.tapAt(tester.getCenter(find.text('Keep going')));
+      await frames(tester, const Duration(seconds: 1));
+      expect(find.text('Paused'), findsNothing);
+      expect(game.line.first, isNot(moved));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('filling the pond ends the round with the full-pond phrase', (
+      tester,
+    ) async {
+      final pet = await controller();
+      final game = CongaGame(cols: 2, rows: 2, random: Random(1))..start();
+      game.fruit = (0, 1);
+      game.step();
+      game.turn(1);
+      game.fruit = (0, 0);
+      game.step();
+      game.turn(1);
+      game.fruit = (1, 0);
+      await show(tester, CongaScreen(controller: pet, game: game));
+      await tester.tap(find.text('Start'));
+      await tester.pump();
+      await frames(tester, const Duration(seconds: 1));
+      expect(game.full, isTrue);
+      expect(
+        find.text('Not one more capybara fits in the pond!'),
+        findsOneWidget,
+      );
+      await frames(tester, const Duration(seconds: 3));
+      expect(find.text('Great game!'), findsOneWidget);
+      expect(find.text('Longest line: 4 · Fruit: 3'), findsOneWidget);
+      expect(find.text('New record: 4!'), findsOneWidget);
+      expect(pet.state.congaRecord, 4);
+    });
   });
 }

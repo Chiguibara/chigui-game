@@ -133,11 +133,12 @@ class FruitSprite extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      CustomPaint(size: Size.square(size), painter: _FruitPainter(kind));
+      CustomPaint(size: Size.square(size), painter: FruitPainter(kind));
 }
 
-class _FruitPainter extends CustomPainter {
-  _FruitPainter(this.kind);
+/// Draws a fruit in the box it is given, for painters that draw many.
+class FruitPainter extends CustomPainter {
+  FruitPainter(this.kind);
 
   final FruitKind kind;
 
@@ -351,7 +352,7 @@ class _FruitPainter extends CustomPainter {
   );
 
   @override
-  bool shouldRepaint(_FruitPainter old) => old.kind != kind;
+  bool shouldRepaint(FruitPainter old) => old.kind != kind;
 }
 
 /// Two little footprints, drawn in code, for the step counter.

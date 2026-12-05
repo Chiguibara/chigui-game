@@ -111,6 +111,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
         ),
         _Phase.playing => _board(l10n),
         _Phase.done => RoundResult(
+          controller: widget.controller,
           name: l10n.petName(widget.controller.state),
           summary: l10n.pairsFound(_game.pairsFound),
           pay: _pay,

@@ -19,4 +19,26 @@ enum Achievement {
 
   /// A maths round all right the first time.
   mathWhiz,
+
+  /// A conga line of a hundred capybaras.
+  endlessConga,
+
+  /// Chigüi got back to the pond in the Great Capyscape.
+  backHome,
+
+  /// A Capyscape boss fight with most of the fruit on target.
+  goldenAim,
 }
+
+/// The achievements that come from playing a minigame: the first one earned
+/// unlocks the conga.
+const minigameAchievements = {
+  Achievement.fruitMuncher,
+  Achievement.cleanestInPond,
+  Achievement.capybaraEye,
+  Achievement.capybaraMemory,
+  Achievement.mathWhiz,
+  Achievement.endlessConga,
+  Achievement.backHome,
+  Achievement.goldenAim,
+};

@@ -93,4 +93,13 @@ abstract final class Palette {
   static const gull = Color(0xFFF4F6F8);
   static const gullWing = Color(0xFFAEB9C4);
   static const beak = Color(0xFFF2C230);
+  static const lion = Color(0xFFE2A34A);
+  static const lionDark = Color(0xFFC08043);
+  static const mane = Color(0xFFB46C2D);
+  static const lionMuzzle = Color(0xFFF1D79A);
+  static const hyena = Color(0xFFC5B99F);
+  static const hyenaDark = Color(0xFF6E594D);
+  static const pouch = Color(0xFFF4B037);
+  static const forestFloor = Color(0xFF657947);
+  static const waterDeep = Color(0xFF7DBDDB);
 }

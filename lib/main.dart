@@ -25,6 +25,11 @@ import 'walk/step_watcher.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final controller = await PetController.load(await JsonGameRepository.open());
+  // Debug builds only (`make web`): `?unlock=conga` earns a medal to try the
+  // conga and the Capyscape right away. Release builds ignore it.
+  if (kDebugMode && Uri.base.queryParameters['unlock'] == 'conga') {
+    controller.debugUnlockConga();
+  }
   sfx = await SoundEffects.load();
   final packs = PacksController(await createPackStore(), controller);
   // Talks to the store in the background; the game starts right away.

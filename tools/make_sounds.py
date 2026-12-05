@@ -149,6 +149,67 @@ SOUNDS = {
         tone(300, 0.08, "triangle", 0.5, freq_end=180),
         tone(160, 0.12, "sine", 0.3, freq_end=120),
     ),
+    # Soft "boing" when the conga line bumps into something: a springy
+    # wobble that rises and settles.
+    "boing": seq(
+        tone(180, 0.08, "sine", 0.5, freq_end=460),
+        tone(460, 0.3, "sine", 0.4, freq_end=230, vibrato=0.06, release=0.2),
+    ),
+    # Tossing a fruit: a very short, airy whoosh with a soft pop (quiet, see
+    # QUIET, because it repeats while the button is held).
+    "toss": mix(
+        noise(0.09, 0.5, smooth=0.5, smooth_end=0.9, attack=0.015,
+              release=0.05, seed=51),
+        seq(silence(0.03),
+            tone(520, 0.05, "sine", 0.3, release=0.03, freq_end=300)),
+    ),
+    # Chigüi gets nipped: a little cartoon "ow" squeak, up and then down.
+    "ouch": seq(
+        tone(700, 0.07, "triangle", 0.4, freq_end=1100, vibrato=0.02),
+        tone(1100, 0.16, "triangle", 0.4, freq_end=520, vibrato=0.04,
+             release=0.1),
+    ),
+    # A full tummy: a tiny funny burp that ends in a pop.
+    "burp": seq(
+        tone(150, 0.16, "square", 0.3, freq_end=90, vibrato=0.12,
+             attack=0.02, release=0.06),
+        silence(0.03),
+        tone(500, 0.05, "sine", 0.35, release=0.02, freq_end=900),
+    ),
+    # King of the Zoo: a comical, rumbly "roar-oar" that wobbles.
+    "roar": mix(
+        tone(130, 0.55, "triangle", 0.45,
+             freq_end=75, vibrato=0.08, attack=0.06, release=0.2),
+        noise(0.55, 0.25, smooth=0.9, attack=0.08, release=0.2, seed=52),
+        tone(260, 0.45, "square", 0.08, freq_end=150, vibrato=0.1,
+             attack=0.08, release=0.2),
+    ),
+    # The Hyena Boss: a silly "hee-hee-hee" cackle.
+    "cackle": seq(
+        tone(700, 0.07, "square", 0.25, freq_end=950, release=0.02),
+        silence(0.03),
+        tone(760, 0.07, "square", 0.25, freq_end=1000, release=0.02),
+        silence(0.03),
+        tone(820, 0.07, "square", 0.25, freq_end=1050, release=0.02),
+        silence(0.03),
+        tone(900, 0.14, "square", 0.25, freq_end=650, vibrato=0.05,
+             release=0.08),
+    ),
+    # Captain Croc: a cartoon jaw "clack-clack".
+    "snap": seq(
+        mix(noise(0.03, 0.6, smooth=0.2, attack=0.001, release=0.02, seed=53),
+            tone(900, 0.03, "square", 0.3, release=0.02, freq_end=500)),
+        silence(0.07),
+        mix(noise(0.04, 0.6, smooth=0.3, attack=0.001, release=0.03, seed=54),
+            tone(700, 0.04, "square", 0.3, release=0.03, freq_end=380)),
+    ),
+    # The Mega Gull and spitting gulls: a short "kyaa" squawk.
+    "squawk": seq(
+        tone(900, 0.06, "square", 0.25, freq_end=1500, release=0.01),
+        mix(tone(1500, 0.2, "square", 0.25, freq_end=900, vibrato=0.08,
+                 release=0.1),
+            noise(0.2, 0.12, smooth=0.3, release=0.1, seed=55)),
+    ),
     # Ta-da for a completed walk or a finished round.
     "reward": seq(
         notes(["C5", "E5", "G5"], 0.08, gap=0.01, shape="square", vol=0.22),
@@ -233,7 +294,7 @@ SOUNDS = {
 
 
 # Background sounds peak lower than the rest.
-QUIET = {"snore_01": 0.3, "snore_02": 0.3}
+QUIET = {"snore_01": 0.3, "snore_02": 0.3, "toss": 0.4}
 
 
 def write(name, samples):

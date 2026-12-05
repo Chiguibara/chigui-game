@@ -3,11 +3,16 @@ import 'package:flutter/material.dart';
 import '../game/pet_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/bath_art.dart';
+import '../ui/conga_art.dart';
+import '../ui/escape_art.dart';
 import '../ui/game_frame.dart';
+import '../ui/pet_name.dart';
 import '../ui/palette.dart';
 import '../ui/sprites.dart';
 import 'bath_screen.dart';
 import 'catch_game.dart' show FruitKind;
+import 'conga_screen.dart';
+import 'escape_screen.dart';
 import 'game_parts.dart';
 import 'hide_screen.dart';
 import 'math_screen.dart';
@@ -25,9 +30,23 @@ class GamesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    void open(Widget screen) => Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => screen));
+    // The first medal's announcement, if the child left before it showed.
+    Future<void> announce() async {
+      if (gamesAnnouncementOwed && context.mounted) {
+        await showGamesUnlocked(context, controller);
+      }
+    }
+
+    Future<void> open(Widget screen) async {
+      await Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => screen));
+      await announce();
+    }
+
+    if (gamesAnnouncementOwed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => announce());
+    }
 
     final games = [
       (
@@ -58,39 +77,61 @@ class GamesScreen extends StatelessWidget {
     ];
 
     return MinigameScaffold(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final wide = isWide(constraints);
-          final cards = [
-            for (final (title, picture, onTap) in games)
-              _GameCard(title: title, picture: picture, onTap: onTap),
-          ];
-          return GameMenu(
-            children: [
-              Text(l10n.gamesTitle, style: gameTitleStyle(textTheme)),
-              const SizedBox(height: 24),
-              if (wide)
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 16,
-                  runSpacing: 16,
-                  children: [
-                    for (final card in cards) SizedBox(width: 240, child: card),
-                  ],
-                )
-              else
-                SizedBox(
-                  width: 300,
-                  child: Column(spacing: 12, children: cards),
-                ),
-              const SizedBox(height: 16),
-              GameTextButton(
-                label: l10n.backHomeButton,
-                onPressed: () => Navigator.of(context).pop(),
+      child: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => LayoutBuilder(
+          builder: (context, constraints) {
+            final unlocked = controller.state.extraGamesUnlocked;
+            final wide = isWide(constraints);
+            final cards = [
+              for (final (title, picture, onTap) in games)
+                _GameCard(title: title, picture: picture, onTap: onTap),
+              // Shown locked until the first minigame medal.
+              _GameCard(
+                title: l10n.congaTitle(l10n.petName(controller.state)),
+                picture: CongaIcon(size: 60, locked: !unlocked),
+                note: unlocked ? null : l10n.congaLocked,
+                onTap: unlocked
+                    ? () => open(CongaScreen(controller: controller))
+                    : null,
               ),
-            ],
-          );
-        },
+              _GameCard(
+                title: l10n.escapeTitle,
+                picture: EscapeIcon(size: 60, locked: !unlocked),
+                note: unlocked ? null : l10n.congaLocked,
+                onTap: unlocked
+                    ? () => open(EscapeScreen(controller: controller))
+                    : null,
+              ),
+            ];
+            return GameMenu(
+              children: [
+                Text(l10n.gamesTitle, style: gameTitleStyle(textTheme)),
+                const SizedBox(height: 24),
+                if (wide)
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 16,
+                    runSpacing: 16,
+                    children: [
+                      for (final card in cards)
+                        SizedBox(width: 240, child: card),
+                    ],
+                  )
+                else
+                  SizedBox(
+                    width: 300,
+                    child: Column(spacing: 12, children: cards),
+                  ),
+                const SizedBox(height: 16),
+                GameTextButton(
+                  label: l10n.backHomeButton,
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -101,11 +142,17 @@ class _GameCard extends StatelessWidget {
     required this.title,
     required this.picture,
     required this.onTap,
+    this.note,
   });
 
   final String title;
   final Widget picture;
-  final VoidCallback onTap;
+
+  /// Null while the game is locked.
+  final VoidCallback? onTap;
+
+  /// Why the game is locked.
+  final String? note;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -124,12 +171,26 @@ class _GameCard extends StatelessWidget {
             ),
             const SizedBox(width: 16),
             Expanded(
-              child: Text(
-                title,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: Palette.mint,
-                  fontWeight: FontWeight.w700,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: Palette.mint.withValues(
+                        alpha: note == null ? 1 : 0.6,
+                      ),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (note case final note?)
+                    Text(
+                      note,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Palette.mint.withValues(alpha: 0.8),
+                      ),
+                    ),
+                ],
               ),
             ),
           ],

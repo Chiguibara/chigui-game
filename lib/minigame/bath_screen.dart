@@ -307,6 +307,7 @@ class _BathScreenState extends State<BathScreen> with TickerProviderStateMixin {
           builder: (context, _) => _playArea(l10n),
         ),
         _Phase.done => RoundResult(
+          controller: widget.controller,
           name: l10n.petName(widget.controller.state),
           summary: l10n.bathSpots(_game.spots.length),
           pay: _pay,

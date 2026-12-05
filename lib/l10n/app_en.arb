@@ -1257,6 +1257,276 @@
       }
     }
   },
+  "congaTitle": "{name}'s conga",
+  "@congaTitle": {
+    "description": "Title of the conga minigame (a game card and its intro). Short; the line of capybaras that follow Chigüi.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Chigüi"
+      }
+    }
+  },
+  "congaHint": "Turn {name} with the arrows to eat fruit: each one brings a new friend to the conga. Mind the stones and don't bump into the line!",
+  "@congaHint": {
+    "description": "Conga minigame intro: how to play (turn with arrows, eat fruit to grow the line, avoid stones and the line itself). Friendly, no pressure.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Chigüi"
+      }
+    }
+  },
+  "congaLocked": "Earn a medal in any game to unlock it",
+  "@congaLocked": {
+    "description": "Shown on the locked conga game card until the player earns a medal in another minigame."
+  },
+  "congaUnlockedPlay": "Let's play!",
+  "@congaUnlockedPlay": {
+    "description": "Button in the conga unlocked dialog that starts the game. Short and upbeat."
+  },
+  "gamesUnlockedTitle": "New games unlocked!",
+  "@gamesUnlockedTitle": {
+    "description": "Title of the dialog shown when new minigames unlock (the Great Capyscape is among them). Short and upbeat."
+  },
+  "congaTapToStart": "Tap to start",
+  "@congaTapToStart": {
+    "description": "Hint on the conga game screen before the first move. Short; tap is the only input needed."
+  },
+  "congaRecord": "Your record: {count}",
+  "@congaRecord": {
+    "description": "Conga minigame: the player's best line length so far (count of capybaras). Shown on screen, neutral and friendly.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "congaNewRecord": "New record: {count}!",
+  "@congaNewRecord": {
+    "description": "Conga minigame: shown when the player beats their best line length; {count} is the new record. Celebratory.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "congaFedUp": "That's enough bumps! Shall we start again?",
+  "@congaFedUp": {
+    "description": "Chigüi says this after the third bump into a stone or the line, which ends the round. Playfully annoyed at the stones, never scolding the child."
+  },
+  "congaSummary": "Longest line: {length} · Fruit: {fruit}",
+  "@congaSummary": {
+    "description": "Conga minigame results screen: the longest line reached and the fruit eaten in the round. Plain stats, no judgement.",
+    "placeholders": {
+      "fruit": {
+        "type": "int"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "congaAgain": "Again",
+  "@congaAgain": {
+    "description": "Button on the conga results screen to play another round. One word."
+  },
+  "congaLeave": "Leave",
+  "@congaLeave": {
+    "description": "Button on the conga results screen to go back to the games list. One word."
+  },
+  "congaPhrase5": "You're a little gang now!",
+  "@congaPhrase5": {
+    "description": "Conga results screen: comment for a line of about 5 capybaras. Light, playful humour, adapted to local culture (not literal)."
+  },
+  "congaPhrase10": "This already looks like a school trip",
+  "@congaPhrase10": {
+    "description": "Conga results screen: comment for a line of about 10 capybaras. Humorous comparison, adapted to local culture (not literal)."
+  },
+  "congaPhrase15": "Longer than the supermarket queue on a Saturday",
+  "@congaPhrase15": {
+    "description": "Conga results screen: comment for a line of about 15 capybaras. Humorous comparison, adapted to local culture (not literal)."
+  },
+  "congaPhrase20": "Longer than the queue at the job centre",
+  "@congaPhrase20": {
+    "description": "Conga results screen: comment for a line of about 20 capybaras. Humorous comparison, adapted to local culture (not literal)."
+  },
+  "congaPhrase30": "Longer than the queue to see Father Christmas",
+  "@congaPhrase30": {
+    "description": "Conga results screen: comment for a line of about 30 capybaras. Humorous comparison, adapted to local culture (not literal)."
+  },
+  "congaPhrase40": "Longer than a maths lesson last thing on a Friday",
+  "@congaPhrase40": {
+    "description": "Conga results screen: comment for a line of about 40 capybaras. Humorous comparison, adapted to local culture (not literal)."
+  },
+  "congaPhrase50": "Longer than the queue at the January sales",
+  "@congaPhrase50": {
+    "description": "Conga results screen: comment for a line of about 50 capybaras. Humorous comparison, adapted to local culture (not literal)."
+  },
+  "congaPhrase60": "Longer than a day without wifi",
+  "@congaPhrase60": {
+    "description": "Conga results screen: comment for a line of about 60 capybaras. Humorous comparison, adapted to local culture (not literal)."
+  },
+  "congaPhrase75": "Longer than Monday's homework list",
+  "@congaPhrase75": {
+    "description": "Conga results screen: comment for a line of about 75 capybaras. Humorous comparison, adapted to local culture (not literal)."
+  },
+  "congaPhrase100": "A hundred capybaras! This isn't a line any more, it's a conga",
+  "@congaPhrase100": {
+    "description": "Conga results screen: comment for a line of 100 capybaras. Celebratory, adapted to local culture (not literal)."
+  },
+  "congaPhrase150": "Longer than the Great Wall of Capybara",
+  "@congaPhrase150": {
+    "description": "Conga results screen: comment for a line of about 150 capybaras. Humorous comparison, adapted to local culture (not literal)."
+  },
+  "congaPhraseFull": "Not one more capybara fits in the pond!",
+  "@congaPhraseFull": {
+    "description": "Conga results screen: comment when the pond is full and no more capybaras fit. Playful, adapted to local culture (not literal)."
+  },
+  "pauseTitle": "Paused",
+  "@pauseTitle": {
+    "description": "Title shown on the pause overlay of the minigames (shared by the conga and the Great Capyscape)."
+  },
+  "pauseResume": "Keep going",
+  "@pauseResume": {
+    "description": "Button on the pause overlay that resumes the game. Shared by the conga and the Great Capyscape."
+  },
+  "pauseButton": "Pause",
+  "@pauseButton": {
+    "description": "Screen-reader label of the pause button shown during minigames (conga and the Great Capyscape). Not visible text."
+  },
+  "escapeTitle": "The Great Capyscape",
+  "@escapeTitle": {
+    "description": "Title of the Great Capyscape minigame: a top-down shoot-'em-up where Chigüi escapes from the zoo back to the pond. Also the game's name on its menu card."
+  },
+  "escapeHint": "{name} ended up in the zoo! Move with the arrows and hold A to throw fruit: full predators go away happy. Get back to the pond!",
+  "@escapeHint": {
+    "description": "Intro text of the Great Capyscape before the first run: Chigüi is in the zoo, how to move and throw (arrows, hold A), and the goal (go back to the pond). Predators leave full and happy; no violence. {name} is Chigüi's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "escapeStageZoo": "The zoo",
+  "@escapeStageZoo": {
+    "description": "Name of the first stage of the Great Capyscape (the zoo). Shown in stage labels and summaries."
+  },
+  "escapeStageForest": "The forest",
+  "@escapeStageForest": {
+    "description": "Name of the second stage of the Great Capyscape (the forest between the zoo and the pond)."
+  },
+  "escapeStagePond": "The pond",
+  "@escapeStagePond": {
+    "description": "Name of the last stage of the Great Capyscape (the pond, home)."
+  },
+  "escapeStagePondMiddle": "The middle of the pond",
+  "@escapeStagePondMiddle": {
+    "description": "Name of the stage in the middle of the pond of the Great Capyscape, just before the final stretch home."
+  },
+  "escapeBossLion": "King of the Zoo",
+  "@escapeBossLion": {
+    "description": "Name of the lion boss of the Great Capyscape (a proper name, used as a title over the boss fight). Keep it playful."
+  },
+  "escapeBossHyena": "The Hyena Boss",
+  "@escapeBossHyena": {
+    "description": "Name of the hyena boss of the Great Capyscape (a proper name, used as a title over the boss fight)."
+  },
+  "escapeBossCroc": "Captain Croc",
+  "@escapeBossCroc": {
+    "description": "Name of the crocodile boss of the Great Capyscape (a proper name, used as a title over the boss fight)."
+  },
+  "escapeBossGull": "The Mega Gull",
+  "@escapeBossGull": {
+    "description": "Name of the gull boss of the Great Capyscape (a proper name, used as a title over the boss fight)."
+  },
+  "escapeOuch": "Ouch!",
+  "@escapeOuch": {
+    "description": "Short exclamation shown when Chigüi gets hit during the Great Capyscape. Mild, never violent."
+  },
+  "escapeGameOver": "Phew, so close! Again?",
+  "@escapeGameOver": {
+    "description": "Game-over message of the Great Capyscape, with the offer to play again. Encouraging, no guilt."
+  },
+  "escapeHome": "Home at last!",
+  "@escapeHome": {
+    "description": "Message shown when Chigüi reaches the pond at the end of the Great Capyscape (win). Happy and relieved."
+  },
+  "escapeSummary": "{score} points · {stage}",
+  "@escapeSummary": {
+    "description": "Result line of the Great Capyscape: the score and the stage where the run ended. {score} is an integer, {stage} the stage name.",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "escapeBest": "Best: {score}",
+  "@escapeBest": {
+    "description": "Label of the best score reached in the Great Capyscape so far. {score} is an integer.",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "escapeNewBest": "New best: {score}!",
+  "@escapeNewBest": {
+    "description": "Shown on the Great Capyscape results when the player beats their best score. {score} is an integer.",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "escapeLap": "Lap {count}",
+  "@escapeLap": {
+    "description": "Label of the lap the player is on in the Great Capyscape (laps repeat with harder predators). {count} is an integer.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "escapeDifficultyNormal": "Normal",
+  "@escapeDifficultyNormal": {
+    "description": "Name of the normal difficulty of the Great Capyscape, shown when choosing how hard to play."
+  },
+  "escapeDifficultyNormalHint": "Gets harder stage by stage",
+  "@escapeDifficultyNormalHint": {
+    "description": "Short hint under the normal difficulty of the Great Capyscape: it gets harder stage by stage."
+  },
+  "escapeDifficultyLegend": "Legend",
+  "@escapeDifficultyLegend": {
+    "description": "Name of the hardest difficulty of the Great Capyscape. Written for players of any age."
+  },
+  "escapeDifficultyLegendHint": "This is the Dark Souls of shoot-'em-ups",
+  "@escapeDifficultyLegendHint": {
+    "description": "Joke hint under the Legend difficulty of the Great Capyscape, a reference aimed at grown-ups (a deliberate joke). Keep it light; nothing here is scary for children."
+  },
+  "escapeChooseStart": "Where do you start?",
+  "@escapeChooseStart": {
+    "description": "Heading of the stage picker in the Great Capyscape: the player chooses which stage to start from (later stages cost coins)."
+  },
+  "escapeStartAt": "{stage}: {coins, plural, =1{1 coin} other{{coins} coins}}",
+  "@escapeStartAt": {
+    "description": "Stage option in the Great Capyscape stage picker: the stage name and what starting there costs in coins. {stage} is the stage name, {coins} an integer (plural form).",
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      },
+      "coins": {
+        "type": "int"
+      }
+    }
+  },
+  "escapeNotEnoughCoins": "Not enough coins",
+  "@escapeNotEnoughCoins": {
+    "description": "Shown on a Great Capyscape stage option the player cannot afford yet. Neutral, no pressure to buy."
+  },
   "itemStickerPizza": "Pizza sticker",
   "@itemStickerPizza": {
     "description": "Shop item."
@@ -1577,6 +1847,45 @@
   "achievementMathWhizHow": "Get all ten right the first time in maths class.",
   "@achievementMathWhizHow": {
     "description": "How to earn the maths whiz achievement."
+  },
+  "achievementEndlessConga": "The endless conga",
+  "@achievementEndlessConga": {
+    "description": "Achievement name, for the conga minigame."
+  },
+  "achievementEndlessCongaHow": "Have a line of {count} capybaras.",
+  "@achievementEndlessCongaHow": {
+    "description": "How to earn the endless conga achievement: a line of {count} capybaras in the conga minigame.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementBackHome": "Back home",
+  "@achievementBackHome": {
+    "description": "Name of the achievement for bringing Chigüi back home from the zoo in the Great Capyscape. Shown in the album medals."
+  },
+  "achievementBackHomeHow": "Bring {name} from the zoo back to the pond.",
+  "@achievementBackHomeHow": {
+    "description": "How to earn the back-home achievement: bring Chigüi from the zoo back to the pond in the Great Capyscape. {name} is Chigüi's name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "achievementGoldenAim": "Golden aim",
+  "@achievementGoldenAim": {
+    "description": "Name of the achievement for accurate fruit throwing against a boss in the Great Capyscape. Shown in the album medals."
+  },
+  "achievementGoldenAimHow": "Win a boss fight with {percent}% or more of your fruit on target.",
+  "@achievementGoldenAimHow": {
+    "description": "How to earn the golden aim achievement: win a boss fight in the Great Capyscape with at least {percent} percent of the thrown fruit hitting its target. {percent} is an integer.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
   "albumPreviousPage": "Previous page",
   "@albumPreviousPage": {

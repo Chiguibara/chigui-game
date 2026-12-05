@@ -485,6 +485,107 @@ void main() {
       expect(o.state.coins, 0);
     });
 
+    test('a Capyscape run keeps the best score, furthest stage, and laps', () {
+      var s = finishRound(
+        pet0(at(12)),
+        at(12),
+        coins: 2,
+        escapeScore: 2500,
+        escapeStage: 1,
+      ).state;
+      expect([s.escapeBest, s.escapeFurthest, s.escapeLaps], [2500, 1, 0]);
+      s = finishRound(
+        s,
+        at(13),
+        coins: 0,
+        escapeScore: 900,
+        escapeStage: 0,
+      ).state;
+      expect([s.escapeBest, s.escapeFurthest], [2500, 1], reason: 'for good');
+      s = finishRound(
+        s,
+        at(14),
+        coins: 0,
+        escapeScore: 30000,
+        escapeStage: 3,
+        escapedHome: true,
+        achievement: Achievement.backHome,
+        alsoEarned: {Achievement.goldenAim},
+      ).state;
+      expect([s.escapeBest, s.escapeFurthest, s.escapeLaps], [30000, 3, 1]);
+      expect(
+        s.achievements,
+        containsAll([Achievement.backHome, Achievement.goldenAim]),
+      );
+    });
+
+    test('a Capyscape run pays a coin per 1000 points, at most five', () {
+      expect(coinsForEscape(999), 0);
+      expect(coinsForEscape(1000), 1);
+      expect(coinsForEscape(4999), 4);
+      expect(coinsForEscape(5000), 5);
+      expect(coinsForEscape(90000), escapeMaxCoinsPerRound);
+    });
+
+    test('starting the Capyscape later costs coins, never below zero', () {
+      var s = pet0(at(12)).copyWith(coins: 4, escapeFurthest: 2);
+      expect(escapeStartCost(s, 0), 0);
+      expect(escapeStartCost(s, 1), escapeStartCosts[1]);
+      expect(escapeStartCost(s, 2), escapeStartCosts[2]);
+      expect(escapeStartCost(s, 3), isNull, reason: 'never reached');
+
+      var o = payEscapeStart(s, at(12), 2);
+      expect(o.ok, isTrue);
+      expect(o.state.coins, 4 - escapeStartCosts[2]);
+      expect(payEscapeStart(s, at(12), 3).ok, isFalse);
+
+      s = o.state;
+      o = payEscapeStart(s, at(12), 2);
+      expect(o.ok, isFalse, reason: 'one coin is not enough');
+      expect(o.state.coins, 1);
+      // The zoo is free, even with nothing.
+      s = s.copyWith(coins: 0);
+      o = payEscapeStart(s, at(12), 0);
+      expect(o.ok, isTrue);
+      expect(o.state.coins, 0);
+    });
+
+    test('a conga round keeps the longest line as the record, for good', () {
+      var s = finishRound(
+        pet0(at(12)),
+        at(12),
+        coins: 1,
+        congaLength: 23,
+      ).state;
+      expect(s.congaRecord, 23);
+      s = finishRound(s, at(13), coins: 0, congaLength: 8).state;
+      expect(s.congaRecord, 23, reason: 'a shorter line does not lower it');
+      s = finishRound(s, at(14), coins: 0).state;
+      expect(s.congaRecord, 23);
+    });
+
+    test(
+      'any minigame medal unlocks the conga, but the collector does not',
+      () {
+        var s = pet0(at(12));
+        expect(s.extraGamesUnlocked, isFalse);
+        s = finishRound(
+          s,
+          at(12),
+          coins: 0,
+          achievement: Achievement.collector,
+        ).state;
+        expect(s.extraGamesUnlocked, isFalse);
+        s = finishRound(
+          s,
+          at(13),
+          coins: 0,
+          achievement: Achievement.capybaraEye,
+        ).state;
+        expect(s.extraGamesUnlocked, isTrue);
+      },
+    );
+
     test('a flawless round earns its achievement, for good', () {
       final s = finishRound(
         pet0(at(16)),

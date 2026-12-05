@@ -13,6 +13,30 @@ enum Sfx {
   coin('coin'),
   buy('buy'),
   bonk('bonk'),
+
+  /// The conga line bumps into a stone or itself: a soft spring.
+  boing('boing'),
+
+  /// The Capiescapada: throwing a fruit (short and light, it repeats).
+  toss('toss'),
+
+  /// Chigüi gets nipped: a cartoon "ow" squeak.
+  ouch('ouch'),
+
+  /// An animal is full: a tiny funny burp.
+  burp('burp'),
+
+  /// King of the Zoo appears: a comical roar.
+  roar('roar'),
+
+  /// The Hyena Boss: a silly cackle.
+  cackle('cackle'),
+
+  /// Captain Croc: a cartoon jaw snap.
+  snap('snap'),
+
+  /// The Mega Gull and gulls spitting fish: a squawk.
+  squawk('squawk'),
   reward('reward'),
   start('start'),
   stepLeft('step_left'),

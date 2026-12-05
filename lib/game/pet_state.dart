@@ -49,6 +49,10 @@ class PetState {
     this.cameBackAt,
     this.goodSince,
     this.bestFriends = false,
+    this.congaRecord = 0,
+    this.escapeBest = 0,
+    this.escapeFurthest = 0,
+    this.escapeLaps = 0,
   }) : seenStickers = seenStickers ?? {for (final item in stickers) item.id};
 
   factory PetState.fresh(DateTime now, {required int seed}) => PetState(
@@ -165,6 +169,22 @@ class PetState {
   /// lost if Chigüi goes to the shelter, and earned again the same way.
   final bool bestFriends;
 
+  /// The longest conga line ever reached (Chigüi included).
+  final int congaRecord;
+
+  /// The best score of the Great Capyscape.
+  final int escapeBest;
+
+  /// The furthest stage reached (0 is the zoo, 3 the middle of the pond).
+  final int escapeFurthest;
+
+  /// Runs of the Capyscape that got Chigüi home.
+  final int escapeLaps;
+
+  /// The conga and the Capyscape show once any minigame medal is earned.
+  bool get extraGamesUnlocked =>
+      achievements.any(minigameAchievements.contains);
+
   bool get gone => leftAt != null;
 
   double level(Need need) => needs[need] ?? initialLevel;
@@ -210,6 +230,10 @@ class PetState {
     DateTime? cameBackAt,
     DateTime? goodSince,
     bool? bestFriends,
+    int? congaRecord,
+    int? escapeBest,
+    int? escapeFurthest,
+    int? escapeLaps,
   }) => PetState(
     needs: needs ?? this.needs,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -251,5 +275,9 @@ class PetState {
     cameBackAt: cameBackAt ?? this.cameBackAt,
     goodSince: goodSince ?? this.goodSince,
     bestFriends: bestFriends ?? this.bestFriends,
+    congaRecord: congaRecord ?? this.congaRecord,
+    escapeBest: escapeBest ?? this.escapeBest,
+    escapeFurthest: escapeFurthest ?? this.escapeFurthest,
+    escapeLaps: escapeLaps ?? this.escapeLaps,
   );
 }

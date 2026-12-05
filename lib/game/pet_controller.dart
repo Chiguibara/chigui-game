@@ -119,9 +119,46 @@ class PetController extends ChangeNotifier {
   bool get canRename => rules.canRename(_state, now);
   DateTime get nextRename => rules.nextRename(_state, now);
   bool rename(String name) => _apply(rules.rename(_state, now, name));
-  bool finishRound(int coins, {Achievement? achievement}) => _apply(
-    rules.finishRound(_state, now, coins: coins, achievement: achievement),
+  bool finishRound(
+    int coins, {
+    Achievement? achievement,
+    Set<Achievement> alsoEarned = const {},
+    int congaLength = 0,
+    int escapeScore = 0,
+    int escapeStage = 0,
+    bool escapedHome = false,
+  }) => _apply(
+    rules.finishRound(
+      _state,
+      now,
+      coins: coins,
+      achievement: achievement,
+      alsoEarned: alsoEarned,
+      congaLength: congaLength,
+      escapeScore: escapeScore,
+      escapeStage: escapeStage,
+      escapedHome: escapedHome,
+    ),
   );
+
+  /// What starting the Capyscape at [stage] costs; null if not reached yet.
+  int? escapeStartCost(int stage) => rules.escapeStartCost(_state, stage);
+
+  /// The Capyscape got to [stage]: kept at once, so a run that is cut short
+  /// does not lose it.
+  void reachedEscapeStage(int stage) {
+    if (stage <= _state.escapeFurthest) return;
+    _apply((
+      state: _state.copyWith(escapeFurthest: stage),
+      events: const [],
+      ok: true,
+    ));
+  }
+
+  /// Pays to start the Capyscape at [stage]; false if it is not reachable or
+  /// the coins are short.
+  bool payEscapeStart(int stage) =>
+      _apply(rules.payEscapeStart(_state, now, stage));
 
   /// Catches up with the clock: call periodically and when the app resumes.
   void refresh() => _apply(rules.advance(_state, now));
@@ -165,6 +202,20 @@ class PetController extends ChangeNotifier {
     assert(kDebugMode);
     _apply((
       state: _state.copyWith(coins: _state.coins + 100),
+      events: const [],
+      ok: true,
+    ));
+  }
+
+  /// Earns a minigame medal, which unlocks the conga and the Capyscape (see
+  /// `?unlock=conga`).
+  void debugUnlockConga() {
+    assert(kDebugMode);
+    if (_state.extraGamesUnlocked) return;
+    _apply((
+      state: _state.copyWith(
+        achievements: {..._state.achievements, Achievement.capybaraEye},
+      ),
       events: const [],
       ok: true,
     ));

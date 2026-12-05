@@ -1412,6 +1412,312 @@ abstract class AppLocalizations {
   /// **'{percent}%'**
   String mathPercent(int percent);
 
+  /// Title of the conga minigame (a game card and its intro). Short; the line of capybaras that follow Chigüi.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s conga'**
+  String congaTitle(String name);
+
+  /// Conga minigame intro: how to play (turn with arrows, eat fruit to grow the line, avoid stones and the line itself). Friendly, no pressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn {name} with the arrows to eat fruit: each one brings a new friend to the conga. Mind the stones and don\'t bump into the line!'**
+  String congaHint(String name);
+
+  /// Shown on the locked conga game card until the player earns a medal in another minigame.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn a medal in any game to unlock it'**
+  String get congaLocked;
+
+  /// Button in the conga unlocked dialog that starts the game. Short and upbeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s play!'**
+  String get congaUnlockedPlay;
+
+  /// Title of the dialog shown when new minigames unlock (the Great Capyscape is among them). Short and upbeat.
+  ///
+  /// In en, this message translates to:
+  /// **'New games unlocked!'**
+  String get gamesUnlockedTitle;
+
+  /// Hint on the conga game screen before the first move. Short; tap is the only input needed.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to start'**
+  String get congaTapToStart;
+
+  /// Conga minigame: the player's best line length so far (count of capybaras). Shown on screen, neutral and friendly.
+  ///
+  /// In en, this message translates to:
+  /// **'Your record: {count}'**
+  String congaRecord(int count);
+
+  /// Conga minigame: shown when the player beats their best line length; {count} is the new record. Celebratory.
+  ///
+  /// In en, this message translates to:
+  /// **'New record: {count}!'**
+  String congaNewRecord(int count);
+
+  /// Chigüi says this after the third bump into a stone or the line, which ends the round. Playfully annoyed at the stones, never scolding the child.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s enough bumps! Shall we start again?'**
+  String get congaFedUp;
+
+  /// Conga minigame results screen: the longest line reached and the fruit eaten in the round. Plain stats, no judgement.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest line: {length} · Fruit: {fruit}'**
+  String congaSummary(int fruit, int length);
+
+  /// Button on the conga results screen to play another round. One word.
+  ///
+  /// In en, this message translates to:
+  /// **'Again'**
+  String get congaAgain;
+
+  /// Button on the conga results screen to go back to the games list. One word.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get congaLeave;
+
+  /// Conga results screen: comment for a line of about 5 capybaras. Light, playful humour, adapted to local culture (not literal).
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re a little gang now!'**
+  String get congaPhrase5;
+
+  /// Conga results screen: comment for a line of about 10 capybaras. Humorous comparison, adapted to local culture (not literal).
+  ///
+  /// In en, this message translates to:
+  /// **'This already looks like a school trip'**
+  String get congaPhrase10;
+
+  /// Conga results screen: comment for a line of about 15 capybaras. Humorous comparison, adapted to local culture (not literal).
+  ///
+  /// In en, this message translates to:
+  /// **'Longer than the supermarket queue on a Saturday'**
+  String get congaPhrase15;
+
+  /// Conga results screen: comment for a line of about 20 capybaras. Humorous comparison, adapted to local culture (not literal).
+  ///
+  /// In en, this message translates to:
+  /// **'Longer than the queue at the job centre'**
+  String get congaPhrase20;
+
+  /// Conga results screen: comment for a line of about 30 capybaras. Humorous comparison, adapted to local culture (not literal).
+  ///
+  /// In en, this message translates to:
+  /// **'Longer than the queue to see Father Christmas'**
+  String get congaPhrase30;
+
+  /// Conga results screen: comment for a line of about 40 capybaras. Humorous comparison, adapted to local culture (not literal).
+  ///
+  /// In en, this message translates to:
+  /// **'Longer than a maths lesson last thing on a Friday'**
+  String get congaPhrase40;
+
+  /// Conga results screen: comment for a line of about 50 capybaras. Humorous comparison, adapted to local culture (not literal).
+  ///
+  /// In en, this message translates to:
+  /// **'Longer than the queue at the January sales'**
+  String get congaPhrase50;
+
+  /// Conga results screen: comment for a line of about 60 capybaras. Humorous comparison, adapted to local culture (not literal).
+  ///
+  /// In en, this message translates to:
+  /// **'Longer than a day without wifi'**
+  String get congaPhrase60;
+
+  /// Conga results screen: comment for a line of about 75 capybaras. Humorous comparison, adapted to local culture (not literal).
+  ///
+  /// In en, this message translates to:
+  /// **'Longer than Monday\'s homework list'**
+  String get congaPhrase75;
+
+  /// Conga results screen: comment for a line of 100 capybaras. Celebratory, adapted to local culture (not literal).
+  ///
+  /// In en, this message translates to:
+  /// **'A hundred capybaras! This isn\'t a line any more, it\'s a conga'**
+  String get congaPhrase100;
+
+  /// Conga results screen: comment for a line of about 150 capybaras. Humorous comparison, adapted to local culture (not literal).
+  ///
+  /// In en, this message translates to:
+  /// **'Longer than the Great Wall of Capybara'**
+  String get congaPhrase150;
+
+  /// Conga results screen: comment when the pond is full and no more capybaras fit. Playful, adapted to local culture (not literal).
+  ///
+  /// In en, this message translates to:
+  /// **'Not one more capybara fits in the pond!'**
+  String get congaPhraseFull;
+
+  /// Title shown on the pause overlay of the minigames (shared by the conga and the Great Capyscape).
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get pauseTitle;
+
+  /// Button on the pause overlay that resumes the game. Shared by the conga and the Great Capyscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep going'**
+  String get pauseResume;
+
+  /// Screen-reader label of the pause button shown during minigames (conga and the Great Capyscape). Not visible text.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pauseButton;
+
+  /// Title of the Great Capyscape minigame: a top-down shoot-'em-up where Chigüi escapes from the zoo back to the pond. Also the game's name on its menu card.
+  ///
+  /// In en, this message translates to:
+  /// **'The Great Capyscape'**
+  String get escapeTitle;
+
+  /// Intro text of the Great Capyscape before the first run: Chigüi is in the zoo, how to move and throw (arrows, hold A), and the goal (go back to the pond). Predators leave full and happy; no violence. {name} is Chigüi's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ended up in the zoo! Move with the arrows and hold A to throw fruit: full predators go away happy. Get back to the pond!'**
+  String escapeHint(String name);
+
+  /// Name of the first stage of the Great Capyscape (the zoo). Shown in stage labels and summaries.
+  ///
+  /// In en, this message translates to:
+  /// **'The zoo'**
+  String get escapeStageZoo;
+
+  /// Name of the second stage of the Great Capyscape (the forest between the zoo and the pond).
+  ///
+  /// In en, this message translates to:
+  /// **'The forest'**
+  String get escapeStageForest;
+
+  /// Name of the last stage of the Great Capyscape (the pond, home).
+  ///
+  /// In en, this message translates to:
+  /// **'The pond'**
+  String get escapeStagePond;
+
+  /// Name of the stage in the middle of the pond of the Great Capyscape, just before the final stretch home.
+  ///
+  /// In en, this message translates to:
+  /// **'The middle of the pond'**
+  String get escapeStagePondMiddle;
+
+  /// Name of the lion boss of the Great Capyscape (a proper name, used as a title over the boss fight). Keep it playful.
+  ///
+  /// In en, this message translates to:
+  /// **'King of the Zoo'**
+  String get escapeBossLion;
+
+  /// Name of the hyena boss of the Great Capyscape (a proper name, used as a title over the boss fight).
+  ///
+  /// In en, this message translates to:
+  /// **'The Hyena Boss'**
+  String get escapeBossHyena;
+
+  /// Name of the crocodile boss of the Great Capyscape (a proper name, used as a title over the boss fight).
+  ///
+  /// In en, this message translates to:
+  /// **'Captain Croc'**
+  String get escapeBossCroc;
+
+  /// Name of the gull boss of the Great Capyscape (a proper name, used as a title over the boss fight).
+  ///
+  /// In en, this message translates to:
+  /// **'The Mega Gull'**
+  String get escapeBossGull;
+
+  /// Short exclamation shown when Chigüi gets hit during the Great Capyscape. Mild, never violent.
+  ///
+  /// In en, this message translates to:
+  /// **'Ouch!'**
+  String get escapeOuch;
+
+  /// Game-over message of the Great Capyscape, with the offer to play again. Encouraging, no guilt.
+  ///
+  /// In en, this message translates to:
+  /// **'Phew, so close! Again?'**
+  String get escapeGameOver;
+
+  /// Message shown when Chigüi reaches the pond at the end of the Great Capyscape (win). Happy and relieved.
+  ///
+  /// In en, this message translates to:
+  /// **'Home at last!'**
+  String get escapeHome;
+
+  /// Result line of the Great Capyscape: the score and the stage where the run ended. {score} is an integer, {stage} the stage name.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} points · {stage}'**
+  String escapeSummary(int score, String stage);
+
+  /// Label of the best score reached in the Great Capyscape so far. {score} is an integer.
+  ///
+  /// In en, this message translates to:
+  /// **'Best: {score}'**
+  String escapeBest(int score);
+
+  /// Shown on the Great Capyscape results when the player beats their best score. {score} is an integer.
+  ///
+  /// In en, this message translates to:
+  /// **'New best: {score}!'**
+  String escapeNewBest(int score);
+
+  /// Label of the lap the player is on in the Great Capyscape (laps repeat with harder predators). {count} is an integer.
+  ///
+  /// In en, this message translates to:
+  /// **'Lap {count}'**
+  String escapeLap(int count);
+
+  /// Name of the normal difficulty of the Great Capyscape, shown when choosing how hard to play.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get escapeDifficultyNormal;
+
+  /// Short hint under the normal difficulty of the Great Capyscape: it gets harder stage by stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Gets harder stage by stage'**
+  String get escapeDifficultyNormalHint;
+
+  /// Name of the hardest difficulty of the Great Capyscape. Written for players of any age.
+  ///
+  /// In en, this message translates to:
+  /// **'Legend'**
+  String get escapeDifficultyLegend;
+
+  /// Joke hint under the Legend difficulty of the Great Capyscape, a reference aimed at grown-ups (a deliberate joke). Keep it light; nothing here is scary for children.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the Dark Souls of shoot-\'em-ups'**
+  String get escapeDifficultyLegendHint;
+
+  /// Heading of the stage picker in the Great Capyscape: the player chooses which stage to start from (later stages cost coins).
+  ///
+  /// In en, this message translates to:
+  /// **'Where do you start?'**
+  String get escapeChooseStart;
+
+  /// Stage option in the Great Capyscape stage picker: the stage name and what starting there costs in coins. {stage} is the stage name, {coins} an integer (plural form).
+  ///
+  /// In en, this message translates to:
+  /// **'{stage}: {coins, plural, =1{1 coin} other{{coins} coins}}'**
+  String escapeStartAt(String stage, int coins);
+
+  /// Shown on a Great Capyscape stage option the player cannot afford yet. Neutral, no pressure to buy.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough coins'**
+  String get escapeNotEnoughCoins;
+
   /// Shop item.
   ///
   /// In en, this message translates to:
@@ -1855,6 +2161,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get all ten right the first time in maths class.'**
   String get achievementMathWhizHow;
+
+  /// Achievement name, for the conga minigame.
+  ///
+  /// In en, this message translates to:
+  /// **'The endless conga'**
+  String get achievementEndlessConga;
+
+  /// How to earn the endless conga achievement: a line of {count} capybaras in the conga minigame.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a line of {count} capybaras.'**
+  String achievementEndlessCongaHow(int count);
+
+  /// Name of the achievement for bringing Chigüi back home from the zoo in the Great Capyscape. Shown in the album medals.
+  ///
+  /// In en, this message translates to:
+  /// **'Back home'**
+  String get achievementBackHome;
+
+  /// How to earn the back-home achievement: bring Chigüi from the zoo back to the pond in the Great Capyscape. {name} is Chigüi's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring {name} from the zoo back to the pond.'**
+  String achievementBackHomeHow(String name);
+
+  /// Name of the achievement for accurate fruit throwing against a boss in the Great Capyscape. Shown in the album medals.
+  ///
+  /// In en, this message translates to:
+  /// **'Golden aim'**
+  String get achievementGoldenAim;
+
+  /// How to earn the golden aim achievement: win a boss fight in the Great Capyscape with at least {percent} percent of the thrown fruit hitting its target. {percent} is an integer.
+  ///
+  /// In en, this message translates to:
+  /// **'Win a boss fight with {percent}% or more of your fruit on target.'**
+  String achievementGoldenAimHow(int percent);
 
   /// Album button (tooltip) to turn back a page.
   ///

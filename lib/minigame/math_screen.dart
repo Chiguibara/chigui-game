@@ -123,6 +123,7 @@ class _MathScreenState extends State<MathScreen> {
         ),
         _Phase.playing => _question(l10n),
         _Phase.done => RoundResult(
+          controller: widget.controller,
           name: l10n.petName(widget.controller.state),
           summary: l10n.mathRightFirstTime(
             _round.rightFirstTime,

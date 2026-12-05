@@ -202,6 +202,7 @@ class _HideScreenState extends State<HideScreen> with TickerProviderStateMixin {
           builder: (context, _) => _playArea(l10n),
         ),
         _Phase.done => RoundResult(
+          controller: widget.controller,
           name: l10n.petName(widget.controller.state),
           summary: l10n.timesFound(
             _game.found,

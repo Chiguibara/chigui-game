@@ -38,6 +38,39 @@ const mathCoinsPerRound = [
 
 int coinsForFruits(int caught) => caught ~/ fruitsPerCoin;
 
+/// The conga: one coin per [congaFruitsPerCoin] fruits eaten (not line
+/// length), at most [congaMaxCoinsPerRound] a round. Each bump uses one of
+/// the [congaHearts]; the last [congaRunaways] capybaras run away from a
+/// stone; a new stone comes every [congaStoneEvery] fruits, up to
+/// [congaMaxStones] on the board.
+const congaFruitsPerCoin = 5;
+const congaMaxCoinsPerRound = 5;
+const congaHearts = 3;
+const congaRunaways = 3;
+const congaStoneEvery = 5;
+const congaMaxStones = 8;
+
+int coinsForConga(int fruits) =>
+    min(fruits ~/ congaFruitsPerCoin, congaMaxCoinsPerRound);
+
+/// The endless conga: a line of this many capybaras (Chigüi included).
+const endlessCongaLength = 100;
+
+/// The Great Capyscape: one coin per [escapePointsPerCoin] points, at most
+/// [escapeMaxCoinsPerRound] a run. Chigüi has [escapeHearts] hearts (one on
+/// Legend). A later stage reached before can be started from again for coins:
+/// [escapeStartCosts] by stage (the zoo is free). A boss fight with
+/// [escapeGoldenAim] or more of the fruit on target earns "Golden aim".
+const escapePointsPerCoin = 1000;
+const escapeMaxCoinsPerRound = 5;
+const escapeHearts = 3;
+const escapeLegendHearts = 1;
+const escapeStartCosts = [0, 2, 3, 4];
+const escapeGoldenAim = 0.8;
+
+int coinsForEscape(int score) =>
+    min(score ~/ escapePointsPerCoin, escapeMaxCoinsPerRound);
+
 int coinsForPairs(int pairs) => pairs ~/ pairsPerCoin;
 
 int coinsForSpots(int spots) => (spots + spotsPerCoin - 1) ~/ spotsPerCoin;
@@ -527,12 +560,19 @@ Outcome visitVet(PetState state, DateTime now) {
 /// A finished minigame round: more fun, plus the [coins] it was worth, up to
 /// what the daily limit allows.
 /// Ends a minigame round worth [coins]; a flawless round also earns its
-/// [achievement].
+/// [achievement] (and any [alsoEarned]). A conga round passes the longest
+/// line it reached; a Capyscape run its score, furthest stage, and whether
+/// it got home.
 Outcome finishRound(
   PetState state,
   DateTime now, {
   required int coins,
   Achievement? achievement,
+  Set<Achievement> alsoEarned = const {},
+  int congaLength = 0,
+  int escapeScore = 0,
+  int escapeStage = 0,
+  bool escapedHome = false,
 }) {
   final current = advance(state, now);
   final s = _cared(_together(current.state, now), now, Care.play);
@@ -544,9 +584,36 @@ Outcome finishRound(
       coins: s.coins + earned,
       minigameCoinsToday: maxMinigameCoinsPerDay - left + earned,
       minigameDay: DateTime(local.year, local.month, local.day),
-      achievements: {...s.achievements, ?achievement},
+      achievements: {...s.achievements, ?achievement, ...alsoEarned},
+      congaRecord: max(s.congaRecord, congaLength),
+      escapeBest: max(s.escapeBest, escapeScore),
+      escapeFurthest: max(s.escapeFurthest, escapeStage),
+      escapeLaps: s.escapeLaps + (escapedHome ? 1 : 0),
     ),
     events: [...current.events, GameEvent(EventType.played, now)],
+    ok: true,
+  );
+}
+
+/// What starting the Capyscape at [stage] costs: nothing for the zoo, coins
+/// for a later stage already reached; null if it was never reached.
+int? escapeStartCost(PetState state, int stage) =>
+    stage >= 0 &&
+        stage <= state.escapeFurthest &&
+        stage < escapeStartCosts.length
+    ? escapeStartCosts[stage]
+    : null;
+
+/// Pays for starting at [stage], never taking the balance below zero.
+Outcome payEscapeStart(PetState state, DateTime now, int stage) {
+  final current = advance(state, now);
+  final cost = escapeStartCost(current.state, stage);
+  if (cost == null || current.state.coins < cost) {
+    return (state: current.state, events: current.events, ok: false);
+  }
+  return (
+    state: current.state.copyWith(coins: current.state.coins - cost),
+    events: current.events,
     ok: true,
   );
 }

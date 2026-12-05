@@ -59,6 +59,10 @@ void main() {
       cameBackAt: now.subtract(const Duration(days: 9)),
       goodSince: now.subtract(const Duration(days: 20)),
       bestFriends: true,
+      congaRecord: 37,
+      escapeBest: 12400,
+      escapeFurthest: 2,
+      escapeLaps: 3,
     );
     await repo.saveState(saved);
 
@@ -87,6 +91,25 @@ void main() {
     expect(state.seenStickers, {for (final item in stickers) item.id});
     // Saves from before the notes were shown see them once.
     expect(state.seenNotes, isNull);
+    // Saves from before the conga have no record yet.
+    expect(state.congaRecord, 0);
+    // Saves from before the Capyscape start with nothing.
+    expect(
+      [state.escapeBest, state.escapeFurthest, state.escapeLaps],
+      [0, 0, 0],
+    );
+  });
+
+  test('a corrupt furthest stage is kept within the four stages', () async {
+    for (final (saved, expected) in [(99, 3), (-2, 0), ('x', 0), (2, 2)]) {
+      final repo = await repoWith({
+        JsonGameRepository.stateKey: jsonEncode({
+          'needs': {'food': 0.5},
+          'escapeFurthest': saved,
+        }),
+      });
+      expect((await repo.loadState())!.escapeFurthest, expected);
+    }
   });
 
   test('fills missing or invalid fields with defaults', () async {
