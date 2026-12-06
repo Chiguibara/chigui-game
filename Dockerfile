@@ -21,9 +21,10 @@ RUN mkdir -p "$PUB_CACHE" "$HOME/.gradle" \
 RUN yes | sdkmanager --install "ndk;28.2.13676358" "platforms;android-35" "cmake;3.22.1" > /dev/null \
  && find /opt/android-sdk-linux -maxdepth 1 -type d -exec chmod a+rwx {} +
 
-# FLAC encoder for tools/make_sounds.py (all game audio is FLAC).
+# FLAC encoder for tools/make_sounds.py (all game audio is FLAC), and
+# ffmpeg to put the store video together (make video).
 RUN apt-get update \
- && apt-get install -y --no-install-recommends flac \
+ && apt-get install -y --no-install-recommends flac ffmpeg \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
