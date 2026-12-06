@@ -1511,9 +1511,9 @@
   "@escapeChooseStart": {
     "description": "Heading of the stage picker in the Great Capyscape: the player chooses which stage to start from (later stages cost coins)."
   },
-  "escapeStartAt": "{stage}: {coins, plural, =1{1 coin} other{{coins} coins}}",
+  "escapeStartAt": "{stage}: {coins, plural, =0{free!} =1{1 coin} other{{coins} coins}}",
   "@escapeStartAt": {
-    "description": "Stage option in the Great Capyscape stage picker: the stage name and what starting there costs in coins. {stage} is the stage name, {coins} an integer (plural form).",
+    "description": "Stage option in the Great Capyscape stage picker: the stage name and what starting there costs in coins (0 shows as free). {stage} is the stage name, {coins} an integer (plural form).",
     "placeholders": {
       "stage": {
         "type": "String"

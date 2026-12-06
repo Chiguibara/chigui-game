@@ -53,6 +53,7 @@ class PetState {
     this.escapeBest = 0,
     this.escapeFurthest = 0,
     this.escapeLaps = 0,
+    this.escapeLeftRun = false,
   }) : seenStickers = seenStickers ?? {for (final item in stickers) item.id};
 
   factory PetState.fresh(DateTime now, {required int seed}) => PetState(
@@ -181,6 +182,10 @@ class PetState {
   /// Runs of the Capyscape that got Chigüi home.
   final int escapeLaps;
 
+  /// The last Capyscape run was left on purpose (not lost): the next start
+  /// at a later stage is free.
+  final bool escapeLeftRun;
+
   /// The conga and the Capyscape show once any minigame medal is earned.
   bool get extraGamesUnlocked =>
       achievements.any(minigameAchievements.contains);
@@ -234,6 +239,7 @@ class PetState {
     int? escapeBest,
     int? escapeFurthest,
     int? escapeLaps,
+    bool? escapeLeftRun,
   }) => PetState(
     needs: needs ?? this.needs,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -279,5 +285,6 @@ class PetState {
     escapeBest: escapeBest ?? this.escapeBest,
     escapeFurthest: escapeFurthest ?? this.escapeFurthest,
     escapeLaps: escapeLaps ?? this.escapeLaps,
+    escapeLeftRun: escapeLeftRun ?? this.escapeLeftRun,
   );
 }

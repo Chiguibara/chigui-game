@@ -267,7 +267,7 @@
   "escapeDifficultyLegend": "Légende",
   "escapeDifficultyLegendHint": "C'est le Dark Souls des shoot'em up",
   "escapeChooseStart": "Tu commences où ?",
-  "escapeStartAt": "{stage} : {coins, plural, =1{1 pièce} other{{coins} pièces}}",
+  "escapeStartAt": "{stage} : {coins, plural, =0{gratuit !} =1{1 pièce} other{{coins} pièces}}",
   "escapeNotEnoughCoins": "Pas assez de pièces",
   "itemStickerPizza": "Autocollant pizza",
   "itemStickerBurger": "Autocollant burger",

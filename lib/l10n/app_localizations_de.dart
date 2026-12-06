@@ -1044,6 +1044,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other: '$coins Münzen',
       one: '1 Münze',
+      zero: 'gratis!',
     );
     return '$stage: $_temp0';
   }

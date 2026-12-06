@@ -267,7 +267,7 @@
   "escapeDifficultyLegend": "Llegenda",
   "escapeDifficultyLegendHint": "Això és el Dark Souls dels marcianets",
   "escapeChooseStart": "Per on comences?",
-  "escapeStartAt": "{stage}: {coins, plural, =1{1 moneda} other{{coins} monedes}}",
+  "escapeStartAt": "{stage}: {coins, plural, =0{gratis!} =1{1 moneda} other{{coins} monedes}}",
   "escapeNotEnoughCoins": "No tens prou monedes",
   "itemStickerPizza": "Adhesiu de pizza",
   "itemStickerBurger": "Adhesiu d'hamburguesa",

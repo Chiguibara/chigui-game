@@ -47,6 +47,7 @@ Shared: `game_parts.dart` (`MinigameScaffold`, `GameIntro`, `GameButton`,
   dusty coat is only a grey tint plus smudges, with no specks.
 - Conga: a grid of about 216 nearly square cells filling the screen. The
   line slides smoothly between cells every frame, and edges wrap.
+- Capiescapada: starting at a reached stage costs `escapeContinueCost` (5), or nothing if the last run was left on purpose (`PetState.escapeLeftRun`, set in `_payOnExit`, used up by any start). It is allowed with the piggy bank full.
 - Capiescapada: field in game units (`escapeWidth` × `escapeHeight`). Bosses
   are semi-procedural; predators leave full and happy, never defeated.
 - Screens honour reduced motion (`MediaQuery.disableAnimationsOf`): loops

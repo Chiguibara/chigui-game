@@ -7,7 +7,7 @@ import '../game/achievements.dart';
 import '../game/catalog.dart';
 import '../game/game_event.dart';
 import '../game/pet_state.dart';
-import '../game/rules.dart' show cleanPetName, escapeStartCosts;
+import '../game/rules.dart' show cleanPetName, escapeStages;
 import 'game_repository.dart';
 
 /// Stores the pet and the history log as two versioned JSON documents in
@@ -132,6 +132,7 @@ class JsonGameRepository implements GameRepository {
     'escapeBest': s.escapeBest,
     'escapeFurthest': s.escapeFurthest,
     'escapeLaps': s.escapeLaps,
+    'escapeLeftRun': s.escapeLeftRun,
   };
 
   /// Reads any schema version so far; version 1 only had needs and
@@ -226,8 +227,9 @@ class JsonGameRepository implements GameRepository {
       escapeBest: _count(json['escapeBest']),
       escapeFurthest: _count(
         json['escapeFurthest'],
-      ).clamp(0, escapeStartCosts.length - 1),
+      ).clamp(0, escapeStages - 1),
       escapeLaps: _count(json['escapeLaps']),
+      escapeLeftRun: json['escapeLeftRun'] == true,
     );
   }
 

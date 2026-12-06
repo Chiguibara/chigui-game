@@ -267,7 +267,7 @@
   "escapeDifficultyLegend": "Legende",
   "escapeDifficultyLegendHint": "Das ist das Dark Souls der Shoot-'em-ups",
   "escapeChooseStart": "Wo fängst du an?",
-  "escapeStartAt": "{stage}: {coins, plural, =1{1 Münze} other{{coins} Münzen}}",
+  "escapeStartAt": "{stage}: {coins, plural, =0{gratis!} =1{1 Münze} other{{coins} Münzen}}",
   "escapeNotEnoughCoins": "Nicht genug Münzen",
   "itemStickerPizza": "Pizza-Sticker",
   "itemStickerBurger": "Burger-Sticker",

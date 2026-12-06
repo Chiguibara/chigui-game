@@ -1706,10 +1706,10 @@ abstract class AppLocalizations {
   /// **'Where do you start?'**
   String get escapeChooseStart;
 
-  /// Stage option in the Great Capyscape stage picker: the stage name and what starting there costs in coins. {stage} is the stage name, {coins} an integer (plural form).
+  /// Stage option in the Great Capyscape stage picker: the stage name and what starting there costs in coins (0 shows as free). {stage} is the stage name, {coins} an integer (plural form).
   ///
   /// In en, this message translates to:
-  /// **'{stage}: {coins, plural, =1{1 coin} other{{coins} coins}}'**
+  /// **'{stage}: {coins, plural, =0{free!} =1{1 coin} other{{coins} coins}}'**
   String escapeStartAt(String stage, int coins);
 
   /// Shown on a Great Capyscape stage option the player cannot afford yet. Neutral, no pressure to buy.

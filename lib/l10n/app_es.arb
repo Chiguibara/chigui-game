@@ -267,7 +267,7 @@
   "escapeDifficultyLegend": "Leyenda",
   "escapeDifficultyLegendHint": "Esto es el Dark Souls de los marcianitos",
   "escapeChooseStart": "¿Por dónde empiezas?",
-  "escapeStartAt": "{stage}: {coins, plural, =1{1 moneda} other{{coins} monedas}}",
+  "escapeStartAt": "{stage}: {coins, plural, =0{¡gratis!} =1{1 moneda} other{{coins} monedas}}",
   "escapeNotEnoughCoins": "No tienes monedas suficientes",
   "itemStickerPizza": "Pegatina de pizza",
   "itemStickerBurger": "Pegatina de hamburguesa",

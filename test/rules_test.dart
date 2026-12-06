@@ -528,26 +528,33 @@ void main() {
     });
 
     test('starting the Capyscape later costs coins, never below zero', () {
-      var s = pet0(at(12)).copyWith(coins: 4, escapeFurthest: 2);
+      var s = pet0(at(12)).copyWith(coins: 6, escapeFurthest: 2);
       expect(escapeStartCost(s, 0), 0);
-      expect(escapeStartCost(s, 1), escapeStartCosts[1]);
-      expect(escapeStartCost(s, 2), escapeStartCosts[2]);
+      expect(escapeStartCost(s, 1), escapeContinueCost);
+      expect(escapeStartCost(s, 2), escapeContinueCost);
       expect(escapeStartCost(s, 3), isNull, reason: 'never reached');
 
       var o = payEscapeStart(s, at(12), 2);
       expect(o.ok, isTrue);
-      expect(o.state.coins, 4 - escapeStartCosts[2]);
+      expect(o.state.coins, 6 - escapeContinueCost);
       expect(payEscapeStart(s, at(12), 3).ok, isFalse);
 
       s = o.state;
       o = payEscapeStart(s, at(12), 2);
       expect(o.ok, isFalse, reason: 'one coin is not enough');
       expect(o.state.coins, 1);
-      // The zoo is free, even with nothing.
-      s = s.copyWith(coins: 0);
-      o = payEscapeStart(s, at(12), 0);
+    });
+
+    test('after leaving a run on purpose, the next start is free', () {
+      final s = pet0(
+        at(12),
+      ).copyWith(coins: 0, escapeFurthest: 2, escapeLeftRun: true);
+      expect(escapeStartCost(s, 2), 0);
+      final o = payEscapeStart(s, at(12), 2);
       expect(o.ok, isTrue);
       expect(o.state.coins, 0);
+      expect(o.state.escapeLeftRun, isFalse, reason: 'used up');
+      expect(escapeStartCost(o.state, 2), escapeContinueCost);
     });
 
     test('a conga round keeps the longest line as the record, for good', () {

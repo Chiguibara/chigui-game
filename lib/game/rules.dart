@@ -58,14 +58,17 @@ const endlessCongaLength = 100;
 
 /// The Great Capyscape: one coin per [escapePointsPerCoin] points, at most
 /// [escapeMaxCoinsPerRound] a run. Chigüi has [escapeHearts] hearts (one on
-/// Legend). A later stage reached before can be started from again for coins:
-/// [escapeStartCosts] by stage (the zoo is free). A boss fight with
+/// Legend). A later stage reached before (of [escapeStages]) can be started
+/// from again: [escapeContinueCost] coins after a run that ended (hearts lost
+/// or home), free after leaving one on purpose; the zoo is always free. A
+/// boss fight with
 /// [escapeGoldenAim] or more of the fruit on target earns "Golden aim".
 const escapePointsPerCoin = 1000;
 const escapeMaxCoinsPerRound = 5;
 const escapeHearts = 3;
 const escapeLegendHearts = 1;
-const escapeStartCosts = [0, 2, 3, 4];
+const escapeStages = 4;
+const escapeContinueCost = 5;
 const escapeGoldenAim = 0.8;
 
 int coinsForEscape(int score) =>
@@ -87,7 +90,7 @@ const fruitMuncherFruits = 25;
 /// The minigames stop giving coins after this many in a day (all games
 /// together); playing stays fun (and still raises fun), the piggy bank is
 /// just full until tomorrow.
-const maxMinigameCoinsPerDay = 20;
+const maxMinigameCoinsPerDay = 30;
 
 bool _sameDay(DateTime? a, DateTime b) {
   final day = a?.toLocal();
@@ -595,16 +598,18 @@ Outcome finishRound(
   );
 }
 
-/// What starting the Capyscape at [stage] costs: nothing for the zoo, coins
-/// for a later stage already reached; null if it was never reached.
-int? escapeStartCost(PetState state, int stage) =>
-    stage >= 0 &&
-        stage <= state.escapeFurthest &&
-        stage < escapeStartCosts.length
-    ? escapeStartCosts[stage]
-    : null;
+/// What starting the Capyscape at [stage] costs: nothing for the zoo or
+/// after leaving the last run on purpose, coins for a later stage already
+/// reached; null if it was never reached.
+int? escapeStartCost(PetState state, int stage) {
+  if (stage < 0 || stage > state.escapeFurthest || stage >= escapeStages) {
+    return null;
+  }
+  return stage == 0 || state.escapeLeftRun ? 0 : escapeContinueCost;
+}
 
-/// Pays for starting at [stage], never taking the balance below zero.
+/// Pays for starting at [stage], never taking the balance below zero; any
+/// start uses up a free one.
 Outcome payEscapeStart(PetState state, DateTime now, int stage) {
   final current = advance(state, now);
   final cost = escapeStartCost(current.state, stage);
@@ -612,7 +617,10 @@ Outcome payEscapeStart(PetState state, DateTime now, int stage) {
     return (state: current.state, events: current.events, ok: false);
   }
   return (
-    state: current.state.copyWith(coins: current.state.coins - cost),
+    state: current.state.copyWith(
+      coins: current.state.coins - cost,
+      escapeLeftRun: false,
+    ),
     events: current.events,
     ok: true,
   );

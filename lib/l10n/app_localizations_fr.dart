@@ -1050,6 +1050,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$coins pièces',
       one: '1 pièce',
+      zero: 'gratuit !',
     );
     return '$stage : $_temp0';
   }

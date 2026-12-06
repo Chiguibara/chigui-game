@@ -111,7 +111,7 @@ class _EscapeScreenState extends State<EscapeScreen>
 
   /// Starts a run at [stage]; a later stage is paid for first.
   void _begin(int stage) {
-    if (stage > 0 && !widget.controller.payEscapeStart(stage)) return;
+    if (!widget.controller.payEscapeStart(stage)) return;
     sfx.play(Sfx.start);
     _padX = _padY = 0;
     setState(() {
@@ -266,9 +266,13 @@ class _EscapeScreenState extends State<EscapeScreen>
   }
 
   /// Any way out of a run (the pause's Leave, the system back button) still
-  /// pays what was earned, once.
+  /// pays what was earned, once; leaving a run that had not ended makes the
+  /// next later start free.
   void _payOnExit() {
     final game = _game;
+    if (game != null && _phase == _Phase.playing && !game.finished) {
+      widget.controller.leftEscapeRun();
+    }
     // Only a run that really started counts as a game played.
     if (game != null &&
         _phase == _Phase.playing &&

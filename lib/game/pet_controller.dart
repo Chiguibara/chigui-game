@@ -155,6 +155,17 @@ class PetController extends ChangeNotifier {
     ));
   }
 
+  /// A Capyscape run was left on purpose before it ended: the next start at
+  /// a later stage is free.
+  void leftEscapeRun() {
+    if (_state.escapeLeftRun) return;
+    _apply((
+      state: _state.copyWith(escapeLeftRun: true),
+      events: const [],
+      ok: true,
+    ));
+  }
+
   /// Pays to start the Capyscape at [stage]; false if it is not reachable or
   /// the coins are short.
   bool payEscapeStart(int stage) =>

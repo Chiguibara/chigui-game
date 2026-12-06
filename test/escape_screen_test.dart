@@ -6,6 +6,8 @@ import 'package:chigui_game/game/achievements.dart';
 import 'package:chigui_game/game/pet_controller.dart';
 import 'package:chigui_game/game/pet_state.dart';
 import 'package:chigui_game/l10n/app_localizations.dart';
+import 'package:chigui_game/game/rules.dart'
+    show escapeContinueCost, maxMinigameCoinsPerDay;
 import 'package:chigui_game/minigame/catch_game.dart' show FruitKind;
 import 'package:chigui_game/minigame/conga_screen.dart';
 import 'package:chigui_game/minigame/escape_game.dart';
@@ -107,39 +109,45 @@ void main() {
   });
 
   testWidgets('a later stage reached before can be paid for, never beyond '
-      'the coins', (tester) async {
+      'the coins, and is free after leaving a run', (tester) async {
     final pet = await controller();
-    pet.finishRound(5, escapeStage: 2);
-    expect(pet.state.coins, 5);
+    pet.finishRound(7, escapeStage: 2);
+    expect(pet.state.coins, 7);
     await show(tester, EscapeScreen(controller: pet));
     expect(find.text('Where do you start?'), findsOneWidget);
     expect(find.text('The zoo'), findsOneWidget);
-    expect(find.text('The forest: 2 coins'), findsOneWidget);
-    expect(find.text('The pond: 3 coins'), findsOneWidget);
+    expect(find.text('The forest: 5 coins'), findsOneWidget);
+    expect(find.text('The pond: 5 coins'), findsOneWidget);
     expect(find.textContaining('middle of the pond'), findsNothing);
     expect(find.text('Not enough coins'), findsNothing);
 
-    await tester.ensureVisible(find.text('The pond: 3 coins'));
-    await tester.tap(find.text('The pond: 3 coins'));
+    await tester.ensureVisible(find.text('The pond: 5 coins'));
+    await tester.tap(find.text('The pond: 5 coins'));
     await tester.pump();
     expect(pet.state.coins, 2);
     expect(find.text('The pond'), findsWidgets, reason: 'the banner');
     await tester.pumpWidget(const SizedBox());
 
-    // Two coins left: the forest is still affordable, the pond is not.
+    // Two coins left: neither later stage is affordable.
     await show(tester, EscapeScreen(controller: pet));
-    expect(find.text('Not enough coins'), findsOneWidget);
+    expect(find.text('Not enough coins'), findsNWidgets(2));
     final pond = tester.widget<FilledButton>(
       find.ancestor(
-        of: find.text('The pond: 3 coins'),
+        of: find.text('The pond: 5 coins'),
         matching: find.byWidgetPredicate((w) => w is FilledButton),
       ),
     );
     expect(pond.onPressed, isNull);
-    await tester.ensureVisible(find.text('The forest: 2 coins'));
-    await tester.tap(find.text('The forest: 2 coins'));
+    await tester.pumpWidget(const SizedBox());
+
+    // After leaving a run on purpose, the next start is free.
+    pet.leftEscapeRun();
+    await show(tester, EscapeScreen(controller: pet));
+    await tester.ensureVisible(find.text('The pond: free!'));
+    await tester.tap(find.text('The pond: free!'));
     await tester.pump();
-    expect(pet.state.coins, 0);
+    expect(pet.state.coins, 2);
+    expect(pet.state.escapeLeftRun, isFalse);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -248,6 +256,7 @@ void main() {
     expect(find.byType(EscapeScreen), findsNothing);
     expect(pet.state.coins, 3);
     expect(pet.state.escapeBest, 3400);
+    expect(pet.state.escapeLeftRun, isTrue, reason: 'next later start free');
   });
 
   testWidgets('both pause buttons have a screen-reader label', (tester) async {
@@ -458,14 +467,14 @@ void main() {
     tester,
   ) async {
     final pet = await controller();
-    pet.finishRound(20, escapeStage: 2);
+    pet.finishRound(maxMinigameCoinsPerDay, escapeStage: 2);
     expect(pet.minigameCoinsLeft, 0);
-    expect(pet.state.coins, 20);
+    expect(pet.state.coins, maxMinigameCoinsPerDay);
     await show(tester, EscapeScreen(controller: pet));
     expect(find.textContaining('piggy bank is full'), findsNothing);
-    await tester.tap(find.text('The pond: 3 coins'));
+    await tester.tap(find.text('The pond: 5 coins'));
     await tester.pump();
-    expect(pet.state.coins, 17);
+    expect(pet.state.coins, maxMinigameCoinsPerDay - escapeContinueCost);
     await tester.pumpWidget(const SizedBox());
   });
 
