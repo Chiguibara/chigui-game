@@ -357,7 +357,7 @@ class _EscapeScreenState extends State<EscapeScreen>
           const SizedBox(height: 8),
         ],
         for (var stage = 0; stage <= state.escapeFurthest; stage++)
-          ..._startButton(l10n, name, stage),
+          ..._startButton(l10n, stage),
       ],
     );
   }
@@ -414,11 +414,11 @@ class _EscapeScreenState extends State<EscapeScreen>
     );
   }
 
-  List<Widget> _startButton(AppLocalizations l10n, String name, int stage) {
+  List<Widget> _startButton(AppLocalizations l10n, int stage) {
     final pet = widget.controller;
     final cost = pet.escapeStartCost(stage) ?? 0;
-    final full = stage > 0 && pet.minigameCoinsLeft <= 0;
-    final short = pet.state.coins < cost || full;
+    // Allowed with the piggy bank full too: the run just earns no coins.
+    final short = pet.state.coins < cost;
     final textTheme = Theme.of(context).textTheme;
     return [
       if (stage > 0) const SizedBox(height: 8),
@@ -434,7 +434,7 @@ class _EscapeScreenState extends State<EscapeScreen>
       ),
       if (short)
         Text(
-          full ? l10n.piggyBankFull(name) : l10n.escapeNotEnoughCoins,
+          l10n.escapeNotEnoughCoins,
           textAlign: TextAlign.center,
           style: textTheme.bodySmall,
         ),

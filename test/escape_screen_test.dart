@@ -454,7 +454,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('a paid start is off while the daily coins are used up', (
+  testWidgets('a paid start works with the daily coins used up', (
     tester,
   ) async {
     final pet = await controller();
@@ -462,19 +462,10 @@ void main() {
     expect(pet.minigameCoinsLeft, 0);
     expect(pet.state.coins, 20);
     await show(tester, EscapeScreen(controller: pet));
-    expect(find.textContaining('piggy bank is full'), findsNWidgets(2));
-    for (final label in ['The forest: 2 coins', 'The pond: 3 coins']) {
-      final button = tester.widget<FilledButton>(
-        find.ancestor(
-          of: find.text(label),
-          matching: find.byWidgetPredicate((w) => w is FilledButton),
-        ),
-      );
-      expect(button.onPressed, isNull, reason: label);
-    }
-    await tester.tap(find.text('The zoo'));
+    expect(find.textContaining('piggy bank is full'), findsNothing);
+    await tester.tap(find.text('The pond: 3 coins'));
     await tester.pump();
-    expect(pet.state.coins, 20);
+    expect(pet.state.coins, 17);
     await tester.pumpWidget(const SizedBox());
   });
 
