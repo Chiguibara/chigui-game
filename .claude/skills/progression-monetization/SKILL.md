@@ -26,4 +26,11 @@ Accessory packs (real money; coded in `lib/store/`, sold only in the Android app
 - Small catalog and low prices (around 0.99–1.99 €); content is cosmetic only and every pack must be fun without making free play feel worse.
 - Before building: Play Console merchant account, Families policy review for in-app purchases, PEGI "In-game purchases" label, EU guidance on in-game purchases for minors, and terms that cover digital content.
 
+Play Console products (created 2026-12-05; check them there before changing packs):
+- Each pack is a one-time product under Monetize → One-time products, with the product ID exactly the pack id in `catalog.dart` (`pack_geek`, `pack_sweet`). It has one purchase option `buy` (type Buy, backwards compatible) and the "All ages" rating. The default language is Spanish; titles shown in the game come from the ARBs, not from Play.
+- The app lists packs only when Play returns their prices (`PacksController.start`: `available = prices.isNotEmpty`). A missing or inactive product, or an ID that does not match, hides the packs with no error.
+- Bulk pricing treats the euro amount as before VAT: 1.49 became 1.79 € in Spain. After bulk pricing, set Spain by hand to the tax-included price (1.49 € today); other countries keep Play's conversion.
+- To test without paying: add the account under Settings → License testing and install from Play (any track), not a sideloaded APK. New products can take hours to reach devices.
+- Creating or repricing a product changes the user's Play account: ask first, and let the user choose prices.
+
 Do not design a complex economy without playtest evidence.
