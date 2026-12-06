@@ -1,6 +1,6 @@
 // Renders the Google Play phone screenshots from the real app (home, the
 // Capyscape, the conga, the bath, a walk, the shop, the album and maths
-// class) with a sample save, in Spanish. Play wants
+// class) with a sample save, in Spanish, for phones and for tablets. Play wants
 // 9:16, so the phone-shaped screen (9:19.5, 360 dp wide) is drawn 1920 px
 // tall and centred on a 1080 x 1920 mint image. Run with `make screenshots`;
 // it overwrites store/screenshots/.
@@ -60,11 +60,21 @@ void main() {
   late GlobalKey screen;
   late PetController pet;
 
+  /// Shooting tablet screenshots: landscape 1920 x 1080 (1280 x 720 dp,
+  /// the wide layout), saved whole into store/screenshots/tablet/.
+  var tablet = false;
+
   Future<void> start(WidgetTester tester) async {
     screen = GlobalKey();
-    // 640 dp tall makes the phone frame 360 dp wide, a usual phone width.
-    tester.view.physicalSize = const Size(_width, _height);
-    tester.view.devicePixelRatio = _height / (360 / GameFrame.phoneAspectRatio);
+    if (tablet) {
+      tester.view.physicalSize = const Size(_height, _width);
+      tester.view.devicePixelRatio = 1.5;
+    } else {
+      // 640 dp tall makes the phone frame 360 dp wide, a usual phone width.
+      tester.view.physicalSize = const Size(_width, _height);
+      tester.view.devicePixelRatio =
+          _height / (360 / GameFrame.phoneAspectRatio);
+    }
     addTearDown(tester.view.reset);
     // A test after all, but outside test/, where the analyzer looks.
     // ignore: invalid_use_of_visible_for_testing_member
@@ -124,8 +134,10 @@ void main() {
         _width.toInt(),
         _height.toInt(),
       );
-      final png = await framed.toByteData(format: ui.ImageByteFormat.png);
-      File('store/screenshots/$name.png')
+      final png = await (tablet ? image : framed).toByteData(
+        format: ui.ImageByteFormat.png,
+      );
+      File('store/screenshots/${tablet ? 'tablet/' : ''}$name.png')
         ..createSync(recursive: true)
         ..writeAsBytesSync(png!.buffer.asUint8List());
     });
@@ -157,126 +169,139 @@ void main() {
     }
   }
 
-  testWidgets('home', (tester) async {
-    await start(tester);
-    await shoot(tester, '1-casa');
-  });
+  for (final device in ['phone', 'tablet']) {
+    group(device, () {
+      setUp(() => tablet = device == 'tablet');
 
-  testWidgets('capyscape', (tester) async {
-    await start(tester);
-    // The forest's boss, with lions coming down and fruit flying up.
-    final game = EscapeGame(random: Random(3), startStage: 1)
-      ..update(escapeStageIntro + 0.1)
-      ..score = 6400
-      ..boss = (Boss(Beast.hyena, 12)
-        ..hp = 7
-        ..enter = 1)
-      ..phase = EscapePhase.boss;
-    for (final (x, y) in [(2.0, 4.0), (7.5, 5.5)]) {
-      game.enemies.add(Enemy(Beast.lion, x: x, y: y));
-    }
-    for (final (i, y) in [9.0, 7.0, 5.0].indexed) {
-      game.shots.add(Shot(FruitKind.values[i], game.px, y));
-    }
-    await push(tester, EscapeScreen(controller: pet, game: game));
-    await tester.tap(find.text('El zoo'));
-    await tester.pump();
-    await frames(tester, const Duration(milliseconds: 300));
-    await shoot(tester, '2-capiescapada');
-  });
+      testWidgets('home', (tester) async {
+        await start(tester);
+        await shoot(tester, '1-casa');
+      });
 
-  testWidgets('conga', (tester) async {
-    await start(tester);
-    // A long line winding across the lawn, already on its way (a board not
-    // started would be remade for the screen's size).
-    final game = CongaGame(cols: 12, rows: 18, random: Random(5));
-    game.line
-      ..clear()
-      ..addAll([
-        for (var x = 8; x >= 2; x--) (x, 6),
-        for (var y = 7; y <= 10; y++) (2, y),
-        for (var x = 3; x <= 7; x++) (x, 10),
-      ]);
-    game
-      ..previous = List.of(game.line)
-      ..started = true
-      ..fruit = (10, 6)
-      ..fruitEaten = game.line.length - 1
-      ..longest = game.line.length
-      ..stones.addAll(const [(5, 3), (9, 13)]);
-    await push(tester, CongaScreen(controller: pet, game: game));
-    await tester.tap(find.text('¡A jugar!'));
-    await frames(tester, const Duration(milliseconds: 600));
-    // The board fills the whole screen, so nothing is cropped.
-    await shoot(tester, '3-conga', crop: false);
-  });
+      testWidgets('capyscape', (tester) async {
+        await start(tester);
+        // The forest's boss, with lions coming down and fruit flying up.
+        final game = EscapeGame(random: Random(3), startStage: 1)
+          ..update(escapeStageIntro + 0.1)
+          ..score = 6400
+          ..boss = (Boss(Beast.hyena, 12)
+            ..hp = 7
+            ..enter = 1)
+          ..phase = EscapePhase.boss;
+        for (final (x, y) in [(2.0, 4.0), (7.5, 5.5)]) {
+          game.enemies.add(Enemy(Beast.lion, x: x, y: y));
+        }
+        for (final (i, y) in [9.0, 7.0, 5.0].indexed) {
+          game.shots.add(Shot(FruitKind.values[i], game.px, y));
+        }
+        await push(tester, EscapeScreen(controller: pet, game: game));
+        await tester.tap(find.text('El zoo'));
+        await tester.pump();
+        await frames(tester, const Duration(milliseconds: 300));
+        await shoot(tester, '2-capiescapada');
+      });
 
-  testWidgets('bath', (tester) async {
-    await start(tester);
-    await open(tester, 'Jugar');
-    await open(tester, 'Bañito');
-    await tester.tap(find.text('¡A jugar!'));
-    await frames(tester, const Duration(seconds: 2));
-    // Hop in, then soap a few spots.
-    await tester.tapAt(
-      tester.getCenter(find.byKey(const ValueKey('bath-chigui'))),
-    );
-    await frames(tester, const Duration(seconds: 1));
-    await tester.tap(find.byKey(const ValueKey('tool-soap')));
-    await tester.pump();
-    final chigui = tester.getRect(find.byKey(const ValueKey('bath-chigui')));
-    for (final (x, y) in [
-      (0.5, 0.35),
-      (0.65, 0.45),
-      (0.35, 0.55),
-      (0.7, 0.3),
-    ]) {
-      await tester.tapAt(
-        chigui.topLeft + Offset(chigui.width * x, chigui.height * y),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    await frames(tester, const Duration(milliseconds: 600));
-    await shoot(tester, '4-bano');
-  });
+      testWidgets('conga', (tester) async {
+        await start(tester);
+        // A long line winding across the lawn, already on its way (a board not
+        // started would be remade for the screen's size).
+        final (cols, rows) = tablet ? (20, 11) : (12, 18);
+        // Clear of the turn pad on the short tablet board.
+        final up = tablet ? 3 : 0;
+        final game = CongaGame(cols: cols, rows: rows, random: Random(5));
+        game.line
+          ..clear()
+          ..addAll([
+            for (var x = 8; x >= 2; x--) (x, 6 - up),
+            for (var y = 7; y <= 10; y++) (2, y - up),
+            for (var x = 3; x <= 7; x++) (x, 10 - up),
+          ]);
+        game
+          ..previous = List.of(game.line)
+          ..started = true
+          ..fruit = (10, 6 - up)
+          ..fruitEaten = game.line.length - 1
+          ..longest = game.line.length
+          ..stones.addAll(
+            tablet ? const [(6, 1), (14, 8)] : const [(5, 3), (9, 13)],
+          );
+        await push(tester, CongaScreen(controller: pet, game: game));
+        await tester.tap(find.text('¡A jugar!'));
+        await frames(tester, const Duration(milliseconds: 600));
+        // The board fills the whole screen, so nothing is cropped.
+        await shoot(tester, '3-conga', crop: false);
+      });
 
-  testWidgets('walk', (tester) async {
-    await start(tester);
-    await open(tester, 'Pasear');
-    await tester.tap(find.text('¡Vamos!'));
-    await tester.pump(const Duration(seconds: 1));
-    // Halfway through a walk, tapping the feet in turn.
-    for (var i = 0; i < stepsPerWalk ~/ stepsPerFootTap ~/ 2; i++) {
-      await tester.tap(
-        find.bySemanticsLabel(i.isEven ? 'pie izquierdo' : 'pie derecho'),
-      );
-      await tester.pump(const Duration(milliseconds: 200));
-    }
-    await tester.pump(const Duration(seconds: 1));
-    await shoot(tester, '5-paseo');
-  });
+      testWidgets('bath', (tester) async {
+        await start(tester);
+        await open(tester, 'Jugar');
+        await open(tester, 'Bañito');
+        await tester.tap(find.text('¡A jugar!'));
+        await frames(tester, const Duration(seconds: 2));
+        // Hop in, then soap a few spots.
+        await tester.tapAt(
+          tester.getCenter(find.byKey(const ValueKey('bath-chigui'))),
+        );
+        await frames(tester, const Duration(seconds: 1));
+        await tester.tap(find.byKey(const ValueKey('tool-soap')));
+        await tester.pump();
+        final chigui = tester.getRect(
+          find.byKey(const ValueKey('bath-chigui')),
+        );
+        for (final (x, y) in [
+          (0.5, 0.35),
+          (0.65, 0.45),
+          (0.35, 0.55),
+          (0.7, 0.3),
+        ]) {
+          await tester.tapAt(
+            chigui.topLeft + Offset(chigui.width * x, chigui.height * y),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        await frames(tester, const Duration(milliseconds: 600));
+        await shoot(tester, '4-bano');
+      });
 
-  testWidgets('shop', (tester) async {
-    await start(tester);
-    await open(tester, 'Tienda');
-    await shoot(tester, '6-tienda');
-  });
+      testWidgets('walk', (tester) async {
+        await start(tester);
+        await open(tester, 'Pasear');
+        await tester.tap(find.text('¡Vamos!'));
+        await tester.pump(const Duration(seconds: 1));
+        // Halfway through a walk, tapping the feet in turn.
+        for (var i = 0; i < stepsPerWalk ~/ stepsPerFootTap ~/ 2; i++) {
+          await tester.tap(
+            find.bySemanticsLabel(i.isEven ? 'pie izquierdo' : 'pie derecho'),
+          );
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+        await tester.pump(const Duration(seconds: 1));
+        await shoot(tester, '5-paseo');
+      });
 
-  testWidgets('album', (tester) async {
-    await start(tester);
-    await tester.tap(find.byTooltip('Álbum de pegatinas'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    await shoot(tester, '7-album');
-  });
+      testWidgets('shop', (tester) async {
+        await start(tester);
+        await open(tester, 'Tienda');
+        await shoot(tester, '6-tienda');
+      });
 
-  testWidgets('maths', (tester) async {
-    await start(tester);
-    await open(tester, 'Jugar');
-    await open(tester, 'Clase de mates');
-    await open(tester, 'Fracciones y decimales');
-    await shoot(tester, '8-mates');
-  });
+      testWidgets('album', (tester) async {
+        await start(tester);
+        await tester.tap(find.byTooltip('Álbum de pegatinas'));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await shoot(tester, '7-album');
+      });
+
+      testWidgets('maths', (tester) async {
+        await start(tester);
+        await open(tester, 'Jugar');
+        await open(tester, 'Clase de mates');
+        await open(tester, 'Fracciones y decimales');
+        await shoot(tester, '8-mates');
+      });
+    });
+  }
 }
 
 const _frame = Duration(milliseconds: 16);
